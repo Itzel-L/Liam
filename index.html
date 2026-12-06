@@ -98,7 +98,10 @@
     <div class="sec" id="pickTitle"></div>
     <input type="text" id="search" placeholder="搜食物…" oninput="renderPick()" style="margin:8px 0 4px">
     <div id="pickList"></div>
-    <div class="btnrow"><button onclick="closePick()">关闭</button></div>
+    <div class="btnrow">
+      <button class="primary" onclick="addCustom()">＋ 自己加一道</button>
+      <button onclick="closePick()">关闭</button>
+    </div>
   </div>
 </div>
 
@@ -124,7 +127,14 @@ const KEY='lt-data-v1';
 const todayKey=()=>{const d=new Date();const t=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return t.toISOString().slice(0,10)};
 
 function load(){
-  try{return JSON.parse(localStorage.getItem(KEY))||{days:{}}}catch(e){return {days:{}}}
+  try{
+    const j=JSON.parse(localStorage.getItem(KEY))||{};
+    j.days=j.days||{}; j.custom=j.custom||[];
+    return j;
+  }catch(e){return {days:{},custom:[]}}
+}
+function allFoods(){
+  return FOODS.concat((load().custom||[]).map(c=>({n:c.n,k:c.k,u:100,unit:'g',custom:true})));
 }
 function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
 function day(){
@@ -176,11 +186,25 @@ function openPick(m){pickTarget=m; document.getElementById('pickTitle').textCont
 function closePick(){document.getElementById('sheet').classList.remove('on'); document.getElementById('search').value='';}
 function renderPick(){
   const q=document.getElementById('search').value.trim();
-  const list=FOODS.filter(f=>!q||f.n.includes(q)).slice(0,40);
+  const list=allFoods().filter(f=>!q||f.n.includes(q)).slice(0,60);
   document.getElementById('pickList').innerHTML=list.map(f=>
     `<div class="pick" onclick="addFood('${f.n}',${f.k},${f.u},'${f.unit}')">
-      <span>${f.n}</span><span class="tiny">${f.k} kcal/${f.u}${f.unit}</span></div>`).join('')
-    || '<div class="tiny" style="padding:10px 0">没找到，换个词试试</div>';
+      <span>${f.n}${f.custom?' <span class="tiny">· 自定</span>':''}</span>
+      <span class="tiny">${f.k} kcal/100${f.unit}${f.custom?` <b onclick="event.stopPropagation();delCustom('${f.n}')" style="color:#c96b6b;padding:0 6px">删</b>`:''}</span></div>`).join('')
+    || '<div class="tiny" style="padding:10px 0">没找到，换个词试试，或者自己加</div>';
+}
+function addCustom(){
+  const n=prompt('菜名？'); if(!n||!n.trim())return;
+  const k=parseFloat(prompt(`「${n.trim()}」每 100g 多少千卡？`,'0')||'0');
+  if(!k||k<=0){toast('热量得填个正数');return}
+  const d=load();
+  d.custom=d.custom.filter(c=>c.n!==n.trim());
+  d.custom.push({n:n.trim(),k:Math.round(k)});
+  save(d); renderPick(); render(); toast('已加入'+n.trim());
+}
+function delCustom(n){
+  if(!confirm('删掉「'+n+'」？'))return;
+  const d=load(); d.custom=d.custom.filter(c=>c.n!==n); save(d); renderPick(); render(); toast('已删');
 }
 function addFood(n,k,u,unit){
   const amt=parseFloat(prompt(`「${n}」多少${unit}？（每${u}${unit} ${k} kcal）`,'1')||'0');
@@ -190,7 +214,8 @@ function addFood(n,k,u,unit){
   save(d); render(); closePick();
 }
 function rollMeals(){
-  const pick=()=>FOODS[Math.floor(Math.random()*FOODS.length)];
+  const ALL=allFoods();
+  const pick=()=>ALL[Math.floor(Math.random()*ALL.length)];
   const s=[];
   for(const m of ['breakfast','lunch','dinner']){
     const a=pick(),b=pick();
