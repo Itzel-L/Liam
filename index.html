@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="＜">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>＜</title>
+<style>
+  :root{
+    --bg:#0e0e10; --card:#17171a; --line:#2a2a2f; --txt:#ececee; --dim:#8a8a92;
+    --warm:#d8a05a; --ok:#5f9e6e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg);color:var(--txt);
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+    padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px);
+    max-width:560px;margin:0 auto;
+  }
+  h1{font-size:34px;letter-spacing:2px;margin:6px 0 2px;font-weight:600}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 8px;margin-bottom:14px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px}
+  .row+.row{border-top:1px solid var(--line)}
+  .t{flex:1;min-width:0;word-break:break-word}
+  .t.done{color:var(--dim);text-decoration:line-through}
+  .kcal{color:var(--warm);font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+  .sec{font-size:13px;color:var(--dim);letter-spacing:.5px;margin:4px 2px 0}
+  input[type=text],input[type=number]{
+    background:#101013;border:1px solid var(--line);color:var(--txt);border-radius:10px;
+    padding:10px 12px;font-size:16px;width:100%;outline:none
+  }
+  button{
+    background:transparent;border:1px solid var(--line);color:var(--txt);
+    border-radius:10px;padding:9px 12px;font-size:15px;font-family:inherit
+  }
+  button:active{background:#222}
+  button.primary{border-color:var(--warm);color:var(--warm)}
+  .btnrow{display:flex;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+  .chk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px}
+  .chk.on{border-color:var(--ok);color:var(--ok)}
+  .tiny{font-size:12px;color:var(--dim)}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:9}
+  .sheet.on{display:flex}
+  .panel{background:#141417;border-radius:18px 18px 0 0;width:100%;max-height:78vh;overflow:auto;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px)}
+  .pick{display:flex;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .pick:active{background:#1c1c20}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#222;border:1px solid var(--line);color:var(--txt);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<h1>＜</h1>
+<div class="sub" id="today"></div>
+
+<div class="card">
+  <div class="sec">今日规划</div>
+  <div id="plans"></div>
+  <div class="btnrow">
+    <input type="text" id="planInput" placeholder="加一件事…" style="flex:1">
+    <button onclick="addPlan()">加</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sec">三餐 · 今日 <span class="kcal" id="totalKcal">0 kcal</span></div>
+  <div id="meals"></div>
+  <div class="btnrow">
+    <button onclick="openPick('breakfast')">＋ 早餐</button>
+    <button onclick="openPick('lunch')">＋ 午餐</button>
+    <button onclick="openPick('dinner')">＋ 晚餐</button>
+  </div>
+  <div class="btnrow">
+    <button class="primary" onclick="rollMeals()">随机抽今天吃什么</button>
+  </div>
+  <div id="rollOut" class="tiny" style="padding-bottom:8px"></div>
+</div>
+
+<div class="card">
+  <div class="sec">数据</div>
+  <div class="btnrow" style="padding-bottom:8px">
+    <button onclick="exportData()">导出备份</button>
+    <button onclick="document.getElementById('imp').click()">导入</button>
+    <button onclick="askSummary()" class="primary">让阿御总结</button>
+  </div>
+  <input type="file" id="imp" accept="application/json" style="display:none" onchange="importData(this)">
+  <div class="tiny" id="statLine" style="padding-bottom:8px"></div>
+</div>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)closePick()">
+  <div class="panel">
+    <div class="sec" id="pickTitle"></div>
+    <input type="text" id="search" placeholder="搜食物…" oninput="renderPick()" style="margin:8px 0 4px">
+    <div id="pickList"></div>
+    <div class="btnrow"><button onclick="closePick()">关闭</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const FOODS = [
+ ['白米饭','116',100,'g'],['糙米饭','112',100,'g'],['面条(熟)','110',100,'g'],['馒头','223',100,'g'],
+ ['全麦面包','246',100,'g'],['燕麦片','377',100,'g'],['玉米','112',100,'g'],['红薯','86',100,'g'],
+ ['土豆','77',100,'g'],['鸡蛋','144',100,'g'],['鸡胸肉','133',100,'g'],['鸡腿肉','181',100,'g'],
+ ['牛肉(瘦)','106',100,'g'],['猪里脊','155',100,'g'],['五花肉','508',100,'g'],['鲈鱼','105',100,'g'],
+ ['三文鱼','139',100,'g'],['虾','93',100,'g'],['豆腐','82',100,'g'],['豆浆','31',100,'ml'],
+ ['牛奶','54',100,'ml'],['酸奶','72',100,'g'],['西兰花','34',100,'g'],['菠菜','24',100,'g'],
+ ['生菜','15',100,'g'],['番茄','20',100,'g'],['黄瓜','16',100,'g'],['胡萝卜','39',100,'g'],
+ ['苹果','53',100,'g'],['香蕉','93',100,'g'],['橙子','48',100,'g'],['蓝莓','57',100,'g'],
+ ['西瓜','31',100,'g'],['坚果(混合)','607',100,'g'],['花生','574',100,'g'],['薯片','548',100,'g'],
+ ['可乐','43',100,'ml'],['奶茶(全糖)','70',100,'ml'],['啤酒','43',100,'ml'],['拿铁','50',100,'ml'],
+ ['包子(肉)','227',100,'g'],['饺子(猪肉)','240',100,'g'],['炒饭','186',100,'g'],['麻辣烫','120',100,'g'],
+ ['火锅(鸳鸯)','180',100,'g'],['寿司','150',100,'g'],['汉堡','250',100,'g'],['炸鸡','279',100,'g']
+].map(([n,k,u,unit])=>({n,k:+k,u,unit}));
+
+const KEY='lt-data-v1';
+const todayKey=()=>{const d=new Date();const t=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return t.toISOString().slice(0,10)};
+
+function load(){
+  try{return JSON.parse(localStorage.getItem(KEY))||{days:{}}}catch(e){return {days:{}}}
+}
+function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
+function day(){
+  const d=load();
+  const k=todayKey();
+  if(!d.days[k]) d.days[k]={plans:[],meals:{breakfast:[],lunch:[],dinner:[]},roll:''};
+  return {d,k,cur:d.days[k]};
+}
+const MEALNAME={breakfast:'早餐',lunch:'午餐',dinner:'晚餐'};
+let pickTarget='breakfast';
+
+function render(){
+  const {d,k,cur}=day();
+  const dt=new Date();
+  document.getElementById('today').textContent =
+    `${dt.getFullYear()}年${dt.getMonth()+1}月${dt.getDate()}日 · ${'日一二三四五六'[dt.getDay()]}`;
+  document.getElementById('plans').innerHTML = cur.plans.length
+    ? cur.plans.map((p,i)=>`<div class="row" onclick="togglePlan(${i})"><div class="chk ${p.done?'on':''}">${p.done?'✓':''}</div><div class="t ${p.done?'done':''}">${esc(p.t)}</div></div>`).join('')
+    : `<div class="tiny" style="padding:6px 2px">还没安排。加一件？</div>`;
+
+  let total=0, html='';
+  for(const m of ['breakfast','lunch','dinner']){
+    const items=cur.meals[m]||[];
+    const sub=items.reduce((s,x)=>s+x.kcal,0);
+    total+=sub;
+    html+=`<div class="row"><div class="t"><b style="font-weight:500">${MEALNAME[m]}</b>
+      <span class="tiny"> · ${items.length?items.map(x=>esc(x.n)+' '+x.amt+x.unit).join('、'):'空'}</span></div>
+      <span class="kcal">${sub?sub+' kcal':''}</span></div>`;
+  }
+  document.getElementById('meals').innerHTML=html;
+  document.getElementById('totalKcal').textContent=total+' kcal';
+  document.getElementById('rollOut').textContent=cur.roll||'';
+
+  const days=Object.keys(d.days).length;
+  const doneDays=Object.values(d.days).filter(x=>(x.meals.breakfast||[]).length+(x.meals.lunch||[]).length+(x.meals.dinner||[]).length>0).length;
+  document.getElementById('statLine').textContent=`已记录 ${days} 天，其中 ${doneDays} 天有三餐数据`;
+  save(d);
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function addPlan(){
+  const el=document.getElementById('planInput');
+  const v=el.value.trim(); if(!v)return;
+  const {d,cur}=day(); cur.plans.push({t:v,done:false}); save(d); el.value=''; render();
+}
+function togglePlan(i){const {d,cur}=day(); cur.plans[i].done=!cur.plans[i].done; save(d); render();}
+
+function openPick(m){pickTarget=m; document.getElementById('pickTitle').textContent='加到'+MEALNAME[m]; document.getElementById('sheet').classList.add('on'); renderPick();}
+function closePick(){document.getElementById('sheet').classList.remove('on'); document.getElementById('search').value='';}
+function renderPick(){
+  const q=document.getElementById('search').value.trim();
+  const list=FOODS.filter(f=>!q||f.n.includes(q)).slice(0,40);
+  document.getElementById('pickList').innerHTML=list.map(f=>
+    `<div class="pick" onclick="addFood('${f.n}',${f.k},${f.u},'${f.unit}')">
+      <span>${f.n}</span><span class="tiny">${f.k} kcal/${f.u}${f.unit}</span></div>`).join('')
+    || '<div class="tiny" style="padding:10px 0">没找到，换个词试试</div>';
+}
+function addFood(n,k,u,unit){
+  const amt=parseFloat(prompt(`「${n}」多少${unit}？（每${u}${unit} ${k} kcal）`,'1')||'0');
+  if(!amt||amt<=0)return;
+  const {d,cur}=day();
+  cur.meals[pickTarget].push({n,amt,unit,kcal:Math.round(k*amt*(unit==='g'||unit==='ml'?100/u:1)*(unit==='g'||unit==='ml'?1:1))});
+  save(d); render(); closePick();
+}
+function rollMeals(){
+  const pick=()=>FOODS[Math.floor(Math.random()*FOODS.length)];
+  const s=[];
+  for(const m of ['breakfast','lunch','dinner']){
+    const a=pick(),b=pick();
+    s.push(`${MEALNAME[m]}：${a.n} + ${b.n}`);
+  }
+  const {d,cur}=day(); cur.roll='随机：'+s.join('　｜　'); save(d); render();
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(load(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='lt-backup-'+todayKey()+'.json'; a.click();
+  toast('已导出');
+}
+function importData(input){
+  const f=input.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result); if(!j.days)throw 0; save(j); render(); toast('已导入');}catch(e){toast('文件不对')}};
+  r.readAsText(f);
+}
+function askSummary(){
+  toast('要连到电脑上的阿御，下一步接');
+}
+let tmr;
+function toast(m){
+  const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on');
+  clearTimeout(tmr); tmr=setTimeout(()=>t.classList.remove('on'),1800);
+}
+
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>
