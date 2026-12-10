@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#161a34">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="＜">
@@ -12,240 +12,380 @@
 <title>＜</title>
 <style>
   :root{
-    --bg:#0e0e10; --card:#17171a; --line:#2a2a2f; --txt:#ececee; --dim:#8a8a92;
-    --warm:#d8a05a; --ok:#5f9e6e;
+    --night:#161a34; --ground:#2c6b3f; --moon:#f2d13c; --paper:#f7f3e8;
+    --ink:#0d0d10; --red:#d9482b; --warm:#f5d78a; --txt:#f7f3e8; --dim:#9aa0b4;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%}
-  body{
-    background:var(--bg);color:var(--txt);
-    font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
-    padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px);
-    max-width:560px;margin:0 auto;
+  html,body{margin:0;height:100%;overflow:hidden;background:#0e1128}
+  body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--txt)}
+
+  #scene{position:fixed;inset:0;width:100%;height:100%}
+  #scene svg{width:100%;height:100%;display:block}
+
+  .date{
+    position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);
+    text-align:center;font-size:12px;letter-spacing:2px;color:rgba(247,243,232,.75);
+    pointer-events:none;z-index:5
   }
-  h1{font-size:34px;letter-spacing:2px;margin:6px 0 2px;font-weight:600}
-  .sub{color:var(--dim);font-size:13px;margin-bottom:18px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 8px;margin-bottom:14px}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px}
-  .row+.row{border-top:1px solid var(--line)}
+
+  .hint{
+    position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);
+    text-align:center;font-size:12px;color:rgba(247,243,232,.45);pointer-events:none;z-index:5
+  }
+
+  .sheet{position:fixed;inset:0;background:rgba(4,6,18,.55);display:none;align-items:flex-end;z-index:20}
+  .sheet.on{display:flex}
+  .panel{
+    background:var(--paper);color:#1a1a1e;width:100%;max-height:82vh;overflow:auto;
+    border-radius:20px 20px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 18px);
+    box-shadow:0 -10px 40px rgba(0,0,0,.5)
+  }
+  .panel h2{margin:2px 0 12px;font-size:19px;font-weight:600;letter-spacing:1px}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #e2dccb}
+  .row:last-child{border-bottom:none}
   .t{flex:1;min-width:0;word-break:break-word}
-  .t.done{color:var(--dim);text-decoration:line-through}
-  .kcal{color:var(--warm);font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
-  .sec{font-size:13px;color:var(--dim);letter-spacing:.5px;margin:4px 2px 0}
-  input[type=text],input[type=number]{
-    background:#101013;border:1px solid var(--line);color:var(--txt);border-radius:10px;
-    padding:10px 12px;font-size:16px;width:100%;outline:none
+  .t.done{color:#9a958a;text-decoration:line-through}
+  .kcal{font-variant-numeric:tabular-nums;font-size:13px;color:#8a6a2f;white-space:nowrap}
+  .chk{width:20px;height:20px;border-radius:50%;border:1.5px solid #c9c2ae;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#3f7a4d}
+  .chk.on{border-color:#3f7a4d}
+  input[type=text]{
+    background:#fff;border:1px solid #d8d1c0;border-radius:9px;padding:9px 11px;
+    font-size:15px;width:100%;outline:none;font-family:inherit;color:#1a1a1e
   }
   button{
-    background:transparent;border:1px solid var(--line);color:var(--txt);
-    border-radius:10px;padding:9px 12px;font-size:15px;font-family:inherit
+    background:#fff;border:1px solid #d8d1c0;border-radius:9px;padding:8px 12px;
+    font-size:14px;font-family:inherit;color:#1a1a1e
   }
-  button:active{background:#222}
-  button.primary{border-color:var(--warm);color:var(--warm)}
-  .btnrow{display:flex;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
-  .chk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px}
-  .chk.on{border-color:var(--ok);color:var(--ok)}
-  .tiny{font-size:12px;color:var(--dim)}
-  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:9}
-  .sheet.on{display:flex}
-  .panel{background:#141417;border-radius:18px 18px 0 0;width:100%;max-height:78vh;overflow:auto;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px)}
-  .pick{display:flex;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line)}
-  .pick:active{background:#1c1c20}
-  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#222;border:1px solid var(--line);color:var(--txt);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+  .btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .sub-h{font-size:12px;color:#8a8577;letter-spacing:1px;margin:14px 0 4px}
+  .pick{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #e2dccb}
+  .toast{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);
+    background:#22242e;color:#f7f3e8;padding:9px 16px;border-radius:999px;font-size:13px;
+    opacity:0;transition:.25s;pointer-events:none;z-index:30
+  }
   .toast.on{opacity:1}
 </style>
 </head>
 <body>
-<h1>＜</h1>
-<div class="sub" id="today"></div>
 
-<div class="card">
-  <div class="sec">今日规划</div>
-  <div id="plans"></div>
-  <div class="btnrow">
-    <input type="text" id="planInput" placeholder="加一件事…" style="flex:1">
-    <button onclick="addPlan()">加</button>
-  </div>
+<svg id="scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="rough">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022 0.045" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="rough2">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.05" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <!-- 夜空 -->
+  <rect x="-10" y="-10" width="410" height="330" fill="#161a34" filter="url(#rough)"/>
+  <!-- 树冠上缘的锯齿 -->
+  <path d="M-10 300 L20 275 L46 300 L74 272 L104 302 L134 276 L166 303 L198 274 L228 302 L258 278 L290 305 L320 276 L352 302 L380 276 L400 300 L400 340 L-10 340 Z"
+        fill="#161a34" filter="url(#rough)"/>
+
+  <!-- 月亮 -->
+  <g class="moon">
+    <circle cx="72" cy="88" r="40" fill="#f2d13c" filter="url(#rough)"/>
+    <circle cx="72" cy="88" r="40" fill="none" stroke="#e8c02f" stroke-width="3" filter="url(#rough2)" opacity=".7"/>
+  </g>
+
+  <!-- 星星：手绘四角 -->
+  <g fill="#f5d23c" filter="url(#rough2)">
+    <path class="star" d="M186 44 l5 -12 l5 12 l-10 0 z"/>
+    <path class="star" d="M236 62 l4 -10 l4 10 l-8 0 z"/>
+    <path class="star" d="M300 38 l5 -12 l5 12 l-10 0 z"/>
+    <path class="star" d="M330 84 l4 -10 l4 10 l-8 0 z"/>
+    <path class="star" d="M352 40 l3 -8 l3 8 l-6 0 z"/>
+    <path class="star" d="M262 108 l3 -7 l3 7 l-6 0 z"/>
+  </g>
+
+  <!-- 地面：整片树丛 -->
+  <path d="M-10 320 Q40 300 80 326 Q120 296 170 322 Q210 300 250 326 Q290 298 330 324 Q370 302 400 326 L400 854 L-10 854 Z"
+        fill="#2c6b3f" filter="url(#rough)"/>
+  <path d="M-10 380 Q60 356 120 386 Q180 360 240 390 Q300 362 360 392 Q390 372 400 386 L400 854 L-10 854 Z"
+        fill="#2a6339" filter="url(#rough)"/>
+
+  <!-- 树枝 -->
+  <path d="M52 400 Q96 384 140 396 Q160 400 168 392" stroke="#6b4a24" stroke-width="7" fill="none" filter="url(#rough)"/>
+  <!-- 枝上的红果与小蓝点 -->
+  <g filter="url(#rough2)">
+    <circle cx="146" cy="390" r="5" fill="#d9482b"/>
+    <circle cx="128" cy="432" r="4" fill="#d9482b"/>
+    <circle cx="112" cy="470" r="4" fill="#2f7fc1"/>
+    <circle cx="104" cy="502" r="4" fill="#2f7fc1"/>
+  </g>
+  <!-- 垂下的卷须 -->
+  <path d="M120 396 q-6 22 4 40 q10 18 -2 34" stroke="#a8752e" stroke-width="2.5" fill="none" filter="url(#rough2)"/>
+  <path d="M136 398 q8 20 -2 36 q-10 16 2 30" stroke="#a8752e" stroke-width="2.5" fill="none" filter="url(#rough2)"/>
+
+  <!-- 乌鸦（朝右，与狼对视） -->
+  <g class="crow" filter="url(#rough2)">
+    <ellipse cx="96" cy="372" rx="30" ry="17" fill="#0c0c0e"/>
+    <circle cx="124" cy="360" r="12.5" fill="#0c0c0e"/>
+    <path d="M134 356 l14 5 l-13 6 z" fill="#0c0c0e"/>
+    <circle cx="128" cy="357" r="2.6" fill="#f7f3e8"/>
+    <path d="M66 372 q-18 -4 -26 10 q16 2 26 -3 z" fill="#0c0c0e"/>
+    <path d="M92 388 l-2 14 M104 388 l2 14" stroke="#0c0c0e" stroke-width="2.5" fill="none"/>
+    <path d="M96 366 q10 -4 16 2" stroke="#3a3a40" stroke-width="1.5" fill="none" opacity=".8"/>
+  </g>
+  <!-- 乌鸦旁的小字 -->
+  <text x="112" y="338" font-size="11" fill="rgba(247,243,232,.55)" transform="rotate(-8 112 338)">快到饭点了</text>
+
+  <!-- 狼（坐姿，头朝左上，与乌鸦对视） -->
+  <g class="wolf" filter="url(#rough2)">
+    <!-- 尾巴 -->
+    <path d="M214 560 q34 6 40 34 q4 20 -12 26 q6 -22 -10 -34 q-14 -10 -22 -18 z" fill="#0b0b0e"/>
+    <!-- 身体 -->
+    <path d="M150 560 q0 -46 34 -52 q34 -6 40 36 q6 44 -14 60 q-30 12 -56 0 q-6 -18 -4 -44 z" fill="#0b0b0e"/>
+    <!-- 头（朝左上） -->
+    <path d="M150 500 q-16 -16 -6 -34 q10 -18 32 -16 q22 2 24 22 q2 22 -20 28 q-20 6 -30 -10 z" fill="#0b0b0e"/>
+    <!-- 耳朵 -->
+    <path d="M146 470 l-6 -22 l16 8 z" fill="#0b0b0e"/>
+    <path d="M176 458 l8 -20 l8 20 z" fill="#0b0b0e"/>
+    <!-- 口鼻 -->
+    <path d="M126 486 q-14 2 -18 10 q12 6 22 0 z" fill="#0b0b0e"/>
+    <!-- 眼睛（白点，看向乌鸦） -->
+    <circle cx="138" cy="486" r="3.4" fill="#f4f2e8"/>
+    <circle cx="138" cy="486" r="1.5" fill="#0b0b0e"/>
+    <!-- 前腿 -->
+    <path d="M158 596 l0 22 M186 598 l2 20" stroke="#0b0b0e" stroke-width="6" fill="none"/>
+  </g>
+
+  <!-- 健康：红色的果实堆 -->
+  <g onclick="openSheet('meal')" style="cursor:pointer">
+    <rect x="256" y="404" width="68" height="72" fill="transparent"/>
+    <g filter="url(#rough2)">
+      <ellipse cx="290" cy="446" rx="24" ry="10" fill="#4a2c16"/>
+      <path d="M272 438 q6 -22 18 -24 q14 -2 18 22 q-18 10 -36 2 z" fill="#d9482b"/>
+      <path d="M282 420 q6 -14 14 -12 q8 2 6 18 q-12 4 -20 -6 z" fill="#e2542f"/>
+    </g>
+    <text x="286" y="400" font-size="13" fill="rgba(247,243,232,.8)" transform="rotate(-5 286 400)">健康</text>
+  </g>
+
+  <!-- 对话：黄色房子 -->
+  <g onclick="openSheet('talk')" style="cursor:pointer">
+    <rect x="300" y="380" width="88" height="120" fill="transparent"/>
+    <g filter="url(#rough)">
+      <path d="M318 430 q-6 -46 26 -52 q34 -6 34 40 q2 46 -30 50 q-26 4 -30 -38 z" fill="#f5d78a"/>
+      <rect x="330" y="432" width="30" height="34" rx="2" fill="#c9a24a" opacity=".55"/>
+      <path d="M334 466 q12 6 22 0" stroke="#a8843a" stroke-width="2" fill="none"/>
+    </g>
+    <text x="332" y="424" font-size="12" fill="#3a2a12" transform="rotate(-3 332 424)">对话</text>
+  </g>
+
+  <!-- 底部狼爪印（装饰） -->
+  <g opacity=".18" fill="#f7f3e8" filter="url(#rough2)">
+    <ellipse cx="196" cy="690" rx="9" ry="7"/>
+    <ellipse cx="184" cy="678" rx="3.4" ry="3"/>
+    <ellipse cx="196" cy="674" rx="3.4" ry="3"/>
+    <ellipse cx="208" cy="678" rx="3.4" ry="3"/>
+  </g>
+</svg>
+
+<div class="date" id="dateTxt"></div>
+<div class="hint" id="hintTxt">点乌鸦 · 点狼 · 点果子 · 点房子</div>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
+  <div class="panel" id="panel"></div>
 </div>
-
-<div class="card">
-  <div class="sec">三餐 · 今日 <span class="kcal" id="totalKcal">0 kcal</span></div>
-  <div id="meals"></div>
-  <div class="btnrow">
-    <button onclick="openPick('breakfast')">＋ 早餐</button>
-    <button onclick="openPick('lunch')">＋ 午餐</button>
-    <button onclick="openPick('dinner')">＋ 晚餐</button>
-  </div>
-  <div class="btnrow">
-    <button class="primary" onclick="rollMeals()">随机抽今天吃什么</button>
-  </div>
-  <div id="rollOut" class="tiny" style="padding-bottom:8px"></div>
-</div>
-
-<div class="card">
-  <div class="sec">数据</div>
-  <div class="btnrow" style="padding-bottom:8px">
-    <button onclick="exportData()">导出备份</button>
-    <button onclick="document.getElementById('imp').click()">导入</button>
-    <button onclick="askSummary()" class="primary">让阿御总结</button>
-  </div>
-  <input type="file" id="imp" accept="application/json" style="display:none" onchange="importData(this)">
-  <div class="tiny" id="statLine" style="padding-bottom:8px"></div>
-</div>
-
-<div class="sheet" id="sheet" onclick="if(event.target===this)closePick()">
-  <div class="panel">
-    <div class="sec" id="pickTitle"></div>
-    <input type="text" id="search" placeholder="搜食物…" oninput="renderPick()" style="margin:8px 0 4px">
-    <div id="pickList"></div>
-    <div class="btnrow">
-      <button class="primary" onclick="addCustom()">＋ 自己加一道</button>
-      <button onclick="closePick()">关闭</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
-const FOODS = [
- ['白米饭','116',100,'g'],['糙米饭','112',100,'g'],['面条(熟)','110',100,'g'],['馒头','223',100,'g'],
- ['全麦面包','246',100,'g'],['燕麦片','377',100,'g'],['玉米','112',100,'g'],['红薯','86',100,'g'],
- ['土豆','77',100,'g'],['鸡蛋','144',100,'g'],['鸡胸肉','133',100,'g'],['鸡腿肉','181',100,'g'],
- ['牛肉(瘦)','106',100,'g'],['猪里脊','155',100,'g'],['五花肉','508',100,'g'],['鲈鱼','105',100,'g'],
- ['三文鱼','139',100,'g'],['虾','93',100,'g'],['豆腐','82',100,'g'],['豆浆','31',100,'ml'],
- ['牛奶','54',100,'ml'],['酸奶','72',100,'g'],['西兰花','34',100,'g'],['菠菜','24',100,'g'],
- ['生菜','15',100,'g'],['番茄','20',100,'g'],['黄瓜','16',100,'g'],['胡萝卜','39',100,'g'],
- ['苹果','53',100,'g'],['香蕉','93',100,'g'],['橙子','48',100,'g'],['蓝莓','57',100,'g'],
- ['西瓜','31',100,'g'],['坚果(混合)','607',100,'g'],['花生','574',100,'g'],['薯片','548',100,'g'],
- ['可乐','43',100,'ml'],['奶茶(全糖)','70',100,'ml'],['啤酒','43',100,'ml'],['拿铁','50',100,'ml'],
- ['包子(肉)','227',100,'g'],['饺子(猪肉)','240',100,'g'],['炒饭','186',100,'g'],['麻辣烫','120',100,'g'],
- ['火锅(鸳鸯)','180',100,'g'],['寿司','150',100,'g'],['汉堡','250',100,'g'],['炸鸡','279',100,'g']
-].map(([n,k,u,unit])=>({n,k:+k,u,unit}));
-
 const KEY='lt-data-v1';
+const FOODS=[
+ ['白米饭','116'],['糙米饭','112'],['面条(熟)','110'],['馒头','223'],['全麦面包','246'],['燕麦片','377'],
+ ['玉米','112'],['红薯','86'],['土豆','77'],['鸡蛋','144'],['鸡胸肉','133'],['鸡腿肉','181'],['牛肉(瘦)','106'],
+ ['猪里脊','155'],['五花肉','508'],['鲈鱼','105'],['三文鱼','139'],['虾','93'],['豆腐','82'],['豆浆','31'],
+ ['牛奶','54'],['酸奶','72'],['西兰花','34'],['菠菜','24'],['生菜','15'],['番茄','20'],['黄瓜','16'],['胡萝卜','39'],
+ ['苹果','53'],['香蕉','93'],['橙子','48'],['蓝莓','57'],['西瓜','31'],['坚果(混合)','607'],['花生','574'],
+ ['薯片','548'],['可乐','43'],['奶茶(全糖)','70'],['啤酒','43'],['拿铁','50'],['包子(肉)','227'],['饺子(猪肉)','240'],
+ ['炒饭','186'],['麻辣烫','120'],['火锅','180'],['寿司','150'],['汉堡','250'],['炸鸡','279']
+].map(([n,k])=>({n,k:+k,u:100,unit:'g'}));
+
+const MEALNAME={breakfast:'早餐',lunch:'午餐',dinner:'晚餐'};
 const todayKey=()=>{const d=new Date();const t=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return t.toISOString().slice(0,10)};
 
 function load(){
-  try{
-    const j=JSON.parse(localStorage.getItem(KEY))||{};
-    j.days=j.days||{}; j.custom=j.custom||[];
-    return j;
-  }catch(e){return {days:{},custom:[]}}
-}
-function allFoods(){
-  return FOODS.concat((load().custom||[]).map(c=>({n:c.n,k:c.k,u:100,unit:'g',custom:true})));
+  try{const j=JSON.parse(localStorage.getItem(KEY))||{};j.days=j.days||{};j.custom=j.custom||[];return j}
+  catch(e){return {days:{},custom:[]}}
 }
 function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
 function day(){
-  const d=load();
-  const k=todayKey();
+  const d=load(),k=todayKey();
   if(!d.days[k]) d.days[k]={plans:[],meals:{breakfast:[],lunch:[],dinner:[]},roll:''};
   return {d,k,cur:d.days[k]};
 }
-const MEALNAME={breakfast:'早餐',lunch:'午餐',dinner:'晚餐'};
-let pickTarget='breakfast';
-
-function render(){
-  const {d,k,cur}=day();
-  const dt=new Date();
-  document.getElementById('today').textContent =
-    `${dt.getFullYear()}年${dt.getMonth()+1}月${dt.getDate()}日 · ${'日一二三四五六'[dt.getDay()]}`;
-  document.getElementById('plans').innerHTML = cur.plans.length
-    ? cur.plans.map((p,i)=>`<div class="row" onclick="togglePlan(${i})"><div class="chk ${p.done?'on':''}">${p.done?'✓':''}</div><div class="t ${p.done?'done':''}">${esc(p.t)}</div></div>`).join('')
-    : `<div class="tiny" style="padding:6px 2px">还没安排。加一件？</div>`;
-
-  let total=0, html='';
-  for(const m of ['breakfast','lunch','dinner']){
-    const items=cur.meals[m]||[];
-    const sub=items.reduce((s,x)=>s+x.kcal,0);
-    total+=sub;
-    html+=`<div class="row"><div class="t"><b style="font-weight:500">${MEALNAME[m]}</b>
-      <span class="tiny"> · ${items.length?items.map(x=>esc(x.n)+' '+x.amt+x.unit).join('、'):'空'}</span></div>
-      <span class="kcal">${sub?sub+' kcal':''}</span></div>`;
-  }
-  document.getElementById('meals').innerHTML=html;
-  document.getElementById('totalKcal').textContent=total+' kcal';
-  document.getElementById('rollOut').textContent=cur.roll||'';
-
-  const days=Object.keys(d.days).length;
-  const doneDays=Object.values(d.days).filter(x=>(x.meals.breakfast||[]).length+(x.meals.lunch||[]).length+(x.meals.dinner||[]).length>0).length;
-  document.getElementById('statLine').textContent=`已记录 ${days} 天，其中 ${doneDays} 天有三餐数据`;
-  save(d);
-}
+function allFoods(){return FOODS.concat((load().custom||[]).map(c=>({n:c.n,k:c.k,u:100,unit:'g',custom:true})))}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
+/* ---------- 顶部日期 ---------- */
+(function(){
+  const d=new Date();
+  document.getElementById('dateTxt').textContent=
+    `${d.getMonth()+1}月${d.getDate()}日 · ${'日一二三四五六'[d.getDay()]}`;
+})();
+
+/* ---------- 面板 ---------- */
+let sheetMode='plan', pickTarget='breakfast';
+
+function openSheet(mode){
+  sheetMode=mode;
+  document.getElementById('sheet').classList.add('on');
+  renderSheet();
+}
+function closeSheet(){document.getElementById('sheet').classList.remove('on')}
+
+function renderSheet(){
+  const p=document.getElementById('panel');
+  const {cur}=day();
+  if(sheetMode==='plan') p.innerHTML=planHTML(cur);
+  else if(sheetMode==='meal') p.innerHTML=mealHTML(cur);
+  else if(sheetMode==='roll') p.innerHTML=rollHTML(cur);
+  else if(sheetMode==='talk') p.innerHTML=talkHTML(cur);
+}
+
+function planHTML(cur){
+  const rows=cur.plans.length
+    ? cur.plans.map((x,i)=>`<div class="row" onclick="togglePlan(${i})">
+        <div class="chk ${x.done?'on':''}">${x.done?'✓':''}</div>
+        <div class="t ${x.done?'done':''}">${esc(x.t)}</div></div>`).join('')
+    : `<div class="sub-h">今天还没安排。</div>`;
+  return `<h2>今日规划</h2>${rows}
+    <div class="btnrow">
+      <input type="text" id="planInput" placeholder="加一件事…" style="flex:1" onkeydown="if(event.key==='Enter')addPlan()">
+      <button onclick="addPlan()">加</button>
+    </div>
+    <div class="btnrow"><button onclick="closeSheet()">收起</button></div>`;
+}
 function addPlan(){
   const el=document.getElementById('planInput');
   const v=el.value.trim(); if(!v)return;
-  const {d,cur}=day(); cur.plans.push({t:v,done:false}); save(d); el.value=''; render();
+  const {d,cur}=day(); cur.plans.push({t:v,done:false}); save(d); renderSheet();
 }
-function togglePlan(i){const {d,cur}=day(); cur.plans[i].done=!cur.plans[i].done; save(d); render();}
+function togglePlan(i){const {d,cur}=day(); cur.plans[i].done=!cur.plans[i].done; save(d); renderSheet();}
 
-function openPick(m){pickTarget=m; document.getElementById('pickTitle').textContent='加到'+MEALNAME[m]; document.getElementById('sheet').classList.add('on'); renderPick();}
-function closePick(){document.getElementById('sheet').classList.remove('on'); document.getElementById('search').value='';}
+function mealHTML(cur){
+  let total=0, rows='';
+  for(const m of ['breakfast','lunch','dinner']){
+    const items=cur.meals[m]||[];
+    const sub=items.reduce((s,x)=>s+x.kcal,0); total+=sub;
+    const det=items.length?items.map(x=>esc(x.n)+' '+x.amt+x.unit).join('、'):'还没记';
+    rows+=`<div class="row"><div class="t"><b style="font-weight:600">${MEALNAME[m]}</b>
+      <div class="sub-h" style="margin:2px 0 0">${det}</div></div>
+      <span class="kcal">${sub?sub+' kcal':''}</span></div>`;
+  }
+  return `<h2>健康 · ${total} kcal</h2>${rows}
+    <div class="btnrow">
+      <button onclick="openPick('breakfast')">＋早餐</button>
+      <button onclick="openPick('lunch')">＋午餐</button>
+      <button onclick="openPick('dinner')">＋晚餐</button>
+    </div>
+    <div id="pickArea"></div>
+    <div class="btnrow"><button onclick="closeSheet()">收起</button></div>`;
+}
+
+function openPick(t){
+  pickTarget=t;
+  document.getElementById('pickArea').innerHTML=`
+    <div class="sub-h">加到${MEALNAME[t]} · 输入名字挑选</div>
+    <input type="text" id="search" placeholder="搜食物…" oninput="renderPick()">
+    <div id="pickList" style="max-height:38vh;overflow:auto"></div>
+    <div class="btnrow"><button onclick="addCustom()">＋ 自己加一道</button>
+          <button onclick="renderSheet()">返回</button></div>`;
+  renderPick();
+}
 function renderPick(){
-  const q=document.getElementById('search').value.trim();
-  const list=allFoods().filter(f=>!q||f.n.includes(q)).slice(0,60);
+  const q=(document.getElementById('search')?.value||'').trim();
+  const list=allFoods().filter(f=>!q||f.n.includes(q)).slice(0,80);
   document.getElementById('pickList').innerHTML=list.map(f=>
-    `<div class="pick" onclick="addFood('${f.n}',${f.k},${f.u},'${f.unit}')">
-      <span>${f.n}${f.custom?' <span class="tiny">· 自定</span>':''}</span>
-      <span class="tiny">${f.k} kcal/100${f.unit}${f.custom?` <b onclick="event.stopPropagation();delCustom('${f.n}')" style="color:#c96b6b;padding:0 6px">删</b>`:''}</span></div>`).join('')
-    || '<div class="tiny" style="padding:10px 0">没找到，换个词试试，或者自己加</div>';
+    `<div class="pick" onclick="addFood('${f.n}',${f.k},${f.u})">
+      <span>${f.n}${f.custom?' <span class="sub-h" style="margin:0">· 自定</span>':''}</span>
+      <span class="sub-h" style="margin:0">${f.k} kcal/100g${f.custom?` <b onclick="event.stopPropagation();delCustom('${f.n}')" style="color:#b34a33;padding:0 6px">删</b>`:''}</span>
+    </div>`).join('') || '<div class="sub-h">没找到，自己加一道吧</div>';
+}
+function addFood(n,k,u){
+  const amt=parseFloat(prompt(`「${n}」多少克？（每100g ${k} kcal）`,'100')||'0');
+  if(!amt||amt<=0)return;
+  const {d,cur}=day();
+  const arr=cur.meals[pickTarget]; arr.push({n,amt,unit:'g',kcal:Math.round(k*amt/100)});
+  save(d); renderSheet(); toast('已加 '+n);
 }
 function addCustom(){
   const n=prompt('菜名？'); if(!n||!n.trim())return;
   const k=parseFloat(prompt(`「${n.trim()}」每 100g 多少千卡？`,'0')||'0');
-  if(!k||k<=0){toast('热量得填个正数');return}
-  const d=load();
-  d.custom=d.custom.filter(c=>c.n!==n.trim());
-  d.custom.push({n:n.trim(),k:Math.round(k)});
-  save(d); renderPick(); render(); toast('已加入'+n.trim());
+  if(!k||k<=0){toast('热量要填正数');return}
+  const d=load(); d.custom=d.custom.filter(c=>c.n!==n.trim()); d.custom.push({n:n.trim(),k:Math.round(k)});
+  save(d); renderPick(); toast('已加入');
 }
 function delCustom(n){
   if(!confirm('删掉「'+n+'」？'))return;
-  const d=load(); d.custom=d.custom.filter(c=>c.n!==n); save(d); renderPick(); render(); toast('已删');
-}
-function addFood(n,k,u,unit){
-  const amt=parseFloat(prompt(`「${n}」多少${unit}？（每${u}${unit} ${k} kcal）`,'1')||'0');
-  if(!amt||amt<=0)return;
-  const {d,cur}=day();
-  cur.meals[pickTarget].push({n,amt,unit,kcal:Math.round(k*amt*(unit==='g'||unit==='ml'?100/u:1)*(unit==='g'||unit==='ml'?1:1))});
-  save(d); render(); closePick();
-}
-function rollMeals(){
-  const ALL=allFoods();
-  const pick=()=>ALL[Math.floor(Math.random()*ALL.length)];
-  const s=[];
-  for(const m of ['breakfast','lunch','dinner']){
-    const a=pick(),b=pick();
-    s.push(`${MEALNAME[m]}：${a.n} + ${b.n}`);
-  }
-  const {d,cur}=day(); cur.roll='随机：'+s.join('　｜　'); save(d); render();
+  const d=load(); d.custom=d.custom.filter(c=>c.n!==n); save(d); renderPick();
 }
 
+function rollHTML(cur){
+  const d=load();
+  const hist=Object.keys(d.days).sort().slice(-7).map(k=>({k,v:d.days[k]}));
+  let totalKcal=0,days=0;
+  hist.forEach(({v})=>{const s=[...v.meals.breakfast,...v.meals.lunch,...v.meals.dinner].reduce((a,x)=>a+x.kcal,0); totalKcal+=s; if(s)days++;});
+  const avg=days?Math.round(totalKcal/days):0;
+  return `<h2>乌鸦叼了什么</h2>
+    <div class="sub-h">最近 7 天平均 ${avg} kcal / 天</div>
+    <div class="sub-h" style="font-size:15px;color:#2b2b30;margin-top:14px">${cur.roll?esc(cur.roll):'还没抽。'}</div>
+    <div class="btnrow"><button onclick="rollMeals()">抽一次</button>
+      <button onclick="openSheet('meal')">去看看吃了什么</button>
+      <button onclick="closeSheet()">收起</button></div>`;
+}
+function rollMeals(){
+  const ALL=allFoods(); const pick=()=>ALL[Math.floor(Math.random()*ALL.length)];
+  const s=[];
+  for(const m of ['breakfast','lunch','dinner']) s.push(`${MEALNAME[m]}：${pick().n} + ${pick().n}`);
+  const {d,cur}=day(); cur.roll='随机：'+s.join('　｜　'); save(d); renderSheet();
+}
+
+function talkHTML(cur){
+  const total=Object.values(cur.meals).reduce((a,arr)=>a+arr.reduce((s,x)=>s+x.kcal,0),0);
+  const done=cur.plans.filter(p=>p.done).length, all=cur.plans.length;
+  return `<h2>晚间 · 对话</h2>
+    <div class="sub-h">今天：${all?done+'/'+all+' 件做完':'没列计划'}　·　吃了 ${total} kcal</div>
+    <div class="sub-h" style="font-size:15px;color:#2b2b30;margin-top:16px">
+      总结要我来写。这一步得连到电脑上的我——手机单独跑不了。
+    </div>
+    <div class="btnrow"><button onclick="exportData()">先导出今天的数据</button>
+      <button onclick="closeSheet()">收起</button></div>`;
+}
 function exportData(){
   const blob=new Blob([JSON.stringify(load(),null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob); a.download='lt-backup-'+todayKey()+'.json'; a.click();
-  toast('已导出');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='lt-'+todayKey()+'.json'; a.click(); toast('已导出');
 }
-function importData(input){
-  const f=input.files[0]; if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{try{const j=JSON.parse(r.result); if(!j.days)throw 0; save(j); render(); toast('已导入');}catch(e){toast('文件不对')}};
-  r.readAsText(f);
-}
-function askSummary(){
-  toast('要连到电脑上的阿御，下一步接');
-}
+
 let tmr;
 function toast(m){
   const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on');
-  clearTimeout(tmr); tmr=setTimeout(()=>t.classList.remove('on'),1800);
+  clearTimeout(tmr); tmr=setTimeout(()=>t.classList.remove('on'),1700);
 }
 
-render();
+/* 星星呼吸 */
+let phase=0;
+setInterval(()=>{
+  phase=(phase+1)%100;
+  document.querySelectorAll('.star').forEach((s,i)=>{
+    const o=0.45+0.55*Math.abs(Math.sin((phase+i*7)/18));
+    s.setAttribute('opacity',o.toFixed(2));
+  });
+},90);
+
+/* 点乌鸦 → 随机；点狼 → 规划 */
+document.querySelector('#scene').addEventListener('click',(e)=>{
+  const pt=e.target.closest('g.crow')?'crow':(e.target.closest('g.wolf')?'wolf':null);
+  if(pt==='crow') openSheet('roll');
+  if(pt==='wolf') openSheet('plan');
+},{passive:true});
+
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
