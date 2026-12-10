@@ -1,4 +1,4 @@
-const CACHE = 'lt-v4';
+const CACHE = 'lt-v5';
 const ASSETS = [
   './',
   './index.html',
