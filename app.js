@@ -1,13 +1,12 @@
-/* 「＜」场景页 · 数据与交互 */
+﻿/* 「＜」场景页 · 数据与交互 */
 const KEY = 'lt-data-v2';
 
-/* 五个物品在竖图(756x1344)里的位置，单位是图宽的百分比 */
 const SPOTS = [
-  { id:'moon',  cx:21.0, cy:17.6, rx:13.6, ry:7.9 },
-  { id:'raven', cx:18.5, cy:59.0, rx:12.8, ry:7.2 },
-  { id:'wolf',  cx:37.5, cy:66.0, rx:10.6, ry:13.2 },
-  { id:'tent',  cx:71.0, cy:57.0, rx:13.6, ry:12.2 },
-  { id:'fire',  cx:69.5, cy:80.5, rx:11.6, ry:8.6 },
+  { id:'moon',  cx:15.8, cy:18.0, rx:14.2, ry:6.6 },
+  { id:'raven', cx:12.2, cy:59.5, rx:14.5, ry:8.0 },
+  { id:'wolf',  cx:51.0, cy:66.5, rx:19.0, ry:17.5 },
+  { id:'tent',  cx:78.5, cy:62.0, rx:18.5, ry:15.5 },
+  { id:'fire',  cx:82.5, cy:78.8, rx:11.0, ry:6.8 },
 ];
 
 const MEALNAME = { breakfast:'早餐', lunch:'午餐', dinner:'晚餐' };
@@ -74,38 +73,39 @@ const isLand = () => window.innerWidth > window.innerHeight;
 let imgBox = { w: 0, h: 0, x: 0, y: 0 };
 
 function layout() {
+  const vw = window.innerWidth, vh = window.innerHeight;
   const img = isLand() ? bgLand : bgPort;
   const iw = img.naturalWidth || 756, ih = img.naturalHeight || 1344;
-  const vw = window.innerWidth, vh = window.innerHeight;
   const s = Math.max(vw / iw, vh / ih);
   imgBox.w = Math.round(iw * s); imgBox.h = Math.round(ih * s);
   imgBox.x = Math.round((vw - imgBox.w) / 2);
   imgBox.y = Math.round((vh - imgBox.h) / 2);
 
-  bgPort.style.width = bgPort.style.height = '';
-  bgLand.style.width = bgLand.style.height = '';
   document.querySelectorAll('.spot').forEach(el => {
     const sp = SPOTS.find(x => x.id === el.dataset.id);
-    const w = sp.rx * 2 / 100 * imgBox.w;
-    const h = sp.ry * 2 / 100 * imgBox.h;
-    const left = imgBox.x + sp.cx / 100 * imgBox.w - w / 2;
-    const top = imgBox.y + sp.cy / 100 * imgBox.h - h / 2;
+    const w = sp.rx * 2 / 100 * vw;
+    const h = sp.ry * 2 / 100 * vh;
+    const left = sp.cx / 100 * vw - w / 2;
+    const top = sp.cy / 100 * vh - h / 2;
     el.style.width = w + 'px'; el.style.height = h + 'px';
     el.style.left = left + 'px'; el.style.top = top + 'px';
     el.style.backgroundImage = 'url("img/' + (isLand() ? 'landscape.jpg' : 'portrait.jpg') + '")';
     el.style.backgroundSize = imgBox.w + 'px ' + imgBox.h + 'px';
-    el.style.backgroundPosition = (-left) + 'px ' + (-top) + 'px';
+    el.style.backgroundPosition = (imgBox.x - left) + 'px ' + (imgBox.y - top) + 'px';
   });
 }
+
+const CAL = location.search.includes('cal=1');
 
 function buildSpots() {
   SPOTS.forEach(sp => {
     const el = document.createElement('div');
     el.className = 'spot';
     el.dataset.id = sp.id;
-    el.addEventListener('click', () => openSheet(sp.id));
+    el.addEventListener('click', () => { if (!CAL) openSheet(sp.id); });
     stage.appendChild(el);
   });
+  if (CAL) document.body.classList.add('cal');
 }
 
 window.addEventListener('resize', layout);
@@ -294,6 +294,34 @@ function toast(m) {
   quoteLine();
   buildSpots();
   layout();
+})();
+
+/* 调试：?grid=1 画一张 10% 网格和每个热区的中心十字，用来校正坐标 */
+(function () {
+  if (!location.search.includes('grid=1')) return;
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:50';
+  let html = '';
+  for (let i = 1; i < 10; i++) {
+    html += `<div style="position:absolute;left:${i * 10}%;top:0;bottom:0;width:1px;background:rgba(0,255,255,.6)"></div>`;
+    html += `<div style="position:absolute;top:${i * 10}%;left:0;right:0;height:1px;background:rgba(0,255,255,.6)"></div>`;
+  }
+  for (const sp of SPOTS) {
+    html += `<div style="position:absolute;left:calc(${sp.cx}% - 10px);top:calc(${sp.cy}% - 10px);width:20px;height:20px;border:1px solid #ff3b30;border-radius:50%"></div>`;
+    html += `<div style="position:absolute;left:${sp.cx}%;top:${sp.cy}%;width:2px;height:2px;background:#ff3b30"></div>`;
+  }
+  box.innerHTML = html;
+  document.body.appendChild(box);
+})();
+
+/* 调试：?spot=wolf 让某个热区保持放大状态（截图用） */
+(function () {
+  const m = location.search.match(/spot=([a-z]+)/i);
+  if (!m) return;
+  setTimeout(() => {
+    const el = document.querySelector('.spot[data-id="' + m[1].toLowerCase() + '"]');
+    if (el) el.classList.add('tap');
+  }, 400);
 })();
 
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
