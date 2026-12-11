@@ -1,4 +1,4 @@
-const CACHE = 'lt-v8';
+﻿const CACHE = 'lt-v9';
 const ASSETS = [
   './', './index.html', './style.css', './app.js',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
