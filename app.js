@@ -1,12 +1,13 @@
 ﻿/* 「＜」场景页 · 数据与交互 */
 const KEY = 'lt-data-v2';
 
+/* 五个物品的位置：单位是「屏幕宽/高的百分比」 */
 const SPOTS = [
-  { id:'moon',  cx:15.8, cy:18.0, rx:14.2, ry:6.6 },
-  { id:'raven', cx:12.2, cy:59.5, rx:14.5, ry:8.0 },
-  { id:'wolf',  cx:51.0, cy:66.5, rx:19.0, ry:17.5 },
-  { id:'tent',  cx:78.5, cy:62.0, rx:18.5, ry:15.5 },
-  { id:'fire',  cx:82.5, cy:78.8, rx:11.0, ry:6.8 },
+  { id:'moon',  cx:19.7, cy:15.6, rx:18.5, ry:9.5 },
+  { id:'raven', cx:23.9, cy:57.8, rx:19.0, ry:11.0 },
+  { id:'wolf',  cx:52.9, cy:66.4, rx:20.0, ry:18.0 },
+  { id:'tent',  cx:77.4, cy:58.4, rx:19.0, ry:16.0 },
+  { id:'fire',  cx:79.0, cy:72.6, rx:13.0, ry:7.5 },
 ];
 
 const MEALNAME = { breakfast:'早餐', lunch:'午餐', dinner:'晚餐' };
