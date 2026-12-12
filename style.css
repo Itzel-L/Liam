@@ -3,26 +3,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070b1c}
 body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#1a1a1e}
 
 #stage{position:fixed;inset:0;overflow:hidden}
-/* 悬停时整张背景朝物件推近：物件变大，且绝不会有拼缝/重影 */
-.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-    transition:transform .55s cubic-bezier(.2,.8,.3,1);will-change:transform}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #bgLand{display:none}
 @media (orientation: landscape){ #bgPort{display:none} #bgLand{display:block} }
 
-/* 热区：透明感应区 + 一圈暖光（光只是氛围，不描边） */
-.spot{position:absolute;cursor:pointer;border-radius:50%;background:transparent}
-.spot::before{
-  content:'';position:absolute;inset:-16%;border-radius:50%;opacity:0;
-  background:radial-gradient(circle,rgba(255,210,130,.34),rgba(255,175,80,.12) 52%,rgba(255,170,70,0) 74%);
-  transition:opacity .35s;pointer-events:none
+/* 抠像层：静止完全隐藏；悬停放大并盖住原件，光沿轮廓 */
+.spot{
+  position:absolute;background-repeat:no-repeat;
+  background-size:100% 100%;
+  opacity:0;cursor:pointer;
+  transition:transform .3s cubic-bezier(.2,.8,.3,1), opacity .18s, filter .3s;
+  transform-origin:50% 60%;
+  will-change:transform,opacity;
 }
-.spot.live::before{opacity:1}
-/* 校准模式才画框 */
-.spot::after{
-  content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  box-shadow:inset 0 0 0 0 rgba(0,255,255,0);transition:box-shadow .2s
+.spot.live{
+  opacity:1;
+  transform:scale(1.12);
+  filter:drop-shadow(0 0 14px rgba(255,206,120,.85)) drop-shadow(0 0 34px rgba(255,170,70,.40));
 }
-body.cal .spot::after{box-shadow:inset 0 0 0 1px rgba(0,255,255,.6)}
+body.cal .spot{opacity:1;filter:drop-shadow(0 0 8px rgba(0,255,255,.55))}
 
 .date{
   position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);
