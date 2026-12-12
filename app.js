@@ -3,11 +3,11 @@ const KEY = 'lt-data-v2';
 
 /* 五个物品的位置：单位是「屏幕宽/高的百分比」 */
 const SPOTS = [
-  { id:'moon',  x:0.101, y:0.109, w:0.238, h:0.135, img:'img/obj/moon.png' },
-  { id:'raven', x:0.029, y:0.520, w:0.270, h:0.160, img:'img/obj/raven.png' },
-  { id:'wolf',  x:0.294, y:0.535, w:0.487, h:0.325, img:'img/obj/wolf.png' },
-  { id:'tent',  x:0.574, y:0.455, w:0.376, h:0.250, img:'img/obj/tent.png' },
-  { id:'fire',  x:0.620, y:0.697, w:0.302, h:0.192, img:'img/obj/fire.png' },
+  { id:'moon',  x:0.102, y:0.109, w:0.235, h:0.133, img:'img/obj/moon.png' },
+  { id:'raven', x:0.052, y:0.522, w:0.209, h:0.095, img:'img/obj/raven.png' },
+  { id:'wolf',  x:0.296, y:0.553, w:0.294, h:0.307, img:'img/obj/wolf.png' },
+  { id:'tent',  x:0.578, y:0.460, w:0.365, h:0.242, img:'img/obj/tent.png' },
+  { id:'fire',  x:0.620, y:0.707, w:0.206, h:0.128, img:'img/obj/fire.png' },
 ];
 
 const MEALNAME = { breakfast:'早餐', lunch:'午餐', dinner:'晚餐' };
