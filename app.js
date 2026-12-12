@@ -3,11 +3,11 @@ const KEY = 'lt-data-v2';
 
 /* 五个物品的位置：单位是「屏幕宽/高的百分比」 */
 const SPOTS = [
-  { id:'moon',  x:0.089, y:0.102, w:0.261, h:0.148, img:'img/obj/moon.png' },
-  { id:'raven', x:0.000, y:0.474, w:0.504, h:0.240, img:'img/obj/raven.png' },
-  { id:'wolf',  x:0.249, y:0.372, w:0.582, h:0.536, img:'img/obj/wolf.png' },
-  { id:'tent',  x:0.535, y:0.439, w:0.459, h:0.361, img:'img/obj/tent.png' },
-  { id:'fire',  x:0.583, y:0.605, w:0.329, h:0.280, img:'img/obj/fire.png' },
+  { id:'moon',  x:0.101, y:0.109, w:0.238, h:0.135, img:'img/obj/moon.png' },
+  { id:'raven', x:0.029, y:0.520, w:0.270, h:0.160, img:'img/obj/raven.png' },
+  { id:'wolf',  x:0.294, y:0.535, w:0.487, h:0.325, img:'img/obj/wolf.png' },
+  { id:'tent',  x:0.574, y:0.554, w:0.272, h:0.150, img:'img/obj/tent.png' },
+  { id:'fire',  x:0.656, y:0.714, w:0.243, h:0.151, img:'img/obj/fire.png' },
 ];
 
 const MEALNAME = { breakfast:'早餐', lunch:'午餐', dinner:'晚餐' };
@@ -90,6 +90,9 @@ function layout() {
     const h = sp.h * imgBox.h;
     el.style.left = left + 'px'; el.style.top = top + 'px';
     el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.style.backgroundImage = 'url("' + sp.img + '")';
+    el.style.backgroundSize = '100% 100%';
+    el.style.backgroundPosition = '0 0';
     el.dataset.cx = (left + w / 2).toFixed(1);
     el.dataset.cy = (top + h / 2).toFixed(1);
   });
@@ -106,21 +109,14 @@ function buildSpots() {
     el.dataset.id = sp.id;
 
     const zoomIn = () => {
-      const img = isLand() ? bgL : bg;
-      const cx = parseFloat(el.dataset.cx), cy = parseFloat(el.dataset.cy);
-      img.style.transformOrigin = cx + 'px ' + cy + 'px';
-      img.style.transform = 'scale(1.14)';
       document.querySelectorAll('.spot').forEach(s => s.classList.remove('live'));
       el.classList.add('live');
     };
-    const zoomOut = () => {
-      [bg, bgL].forEach(img => { img.style.transform = 'scale(1)'; });
-      el.classList.remove('live');
-    };
+    const zoomOut = () => { el.classList.remove('live'); };
 
     el.addEventListener('mouseenter', zoomIn);
     el.addEventListener('mouseleave', zoomOut);
-    el.addEventListener('touchstart', () => { zoomIn(); setTimeout(zoomOut, 380); }, { passive: true });
+    el.addEventListener('touchstart', () => { zoomIn(); setTimeout(zoomOut, 420); }, { passive: true });
     el.addEventListener('click', () => { if (!CAL) openSheet(sp.id); });
     stage.appendChild(el);
   });
