@@ -90,19 +90,37 @@ function layout() {
     const h = sp.h * imgBox.h;
     el.style.left = left + 'px'; el.style.top = top + 'px';
     el.style.width = w + 'px'; el.style.height = h + 'px';
-    el.style.backgroundImage = 'url("' + sp.img + '")';
-    el.style.backgroundSize = '100% 100%';
-    el.style.backgroundPosition = '0 0';
+    el.dataset.cx = (left + w / 2).toFixed(1);
+    el.dataset.cy = (top + h / 2).toFixed(1);
   });
 }
 
 const CAL = location.search.includes('cal=1');
 
 function buildSpots() {
+  const bg = document.getElementById('bgPort');
+  const bgL = document.getElementById('bgLand');
   SPOTS.forEach(sp => {
     const el = document.createElement('div');
     el.className = 'spot';
     el.dataset.id = sp.id;
+
+    const zoomIn = () => {
+      const img = isLand() ? bgL : bg;
+      const cx = parseFloat(el.dataset.cx), cy = parseFloat(el.dataset.cy);
+      img.style.transformOrigin = cx + 'px ' + cy + 'px';
+      img.style.transform = 'scale(1.14)';
+      document.querySelectorAll('.spot').forEach(s => s.classList.remove('live'));
+      el.classList.add('live');
+    };
+    const zoomOut = () => {
+      [bg, bgL].forEach(img => { img.style.transform = 'scale(1)'; });
+      el.classList.remove('live');
+    };
+
+    el.addEventListener('mouseenter', zoomIn);
+    el.addEventListener('mouseleave', zoomOut);
+    el.addEventListener('touchstart', () => { zoomIn(); setTimeout(zoomOut, 380); }, { passive: true });
     el.addEventListener('click', () => { if (!CAL) openSheet(sp.id); });
     stage.appendChild(el);
   });
@@ -321,7 +339,7 @@ function toast(m) {
   if (!m) return;
   setTimeout(() => {
     const el = document.querySelector('.spot[data-id="' + m[1].toLowerCase() + '"]');
-    if (el) el.classList.add('tap');
+    if (el) el.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
   }, 400);
 })();
 
