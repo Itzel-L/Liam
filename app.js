@@ -6,8 +6,8 @@ const SPOTS = [
   { id:'moon',  x:0.101, y:0.109, w:0.238, h:0.135, img:'img/obj/moon.png' },
   { id:'raven', x:0.029, y:0.520, w:0.270, h:0.160, img:'img/obj/raven.png' },
   { id:'wolf',  x:0.294, y:0.535, w:0.487, h:0.325, img:'img/obj/wolf.png' },
-  { id:'tent',  x:0.574, y:0.554, w:0.272, h:0.150, img:'img/obj/tent.png' },
-  { id:'fire',  x:0.656, y:0.714, w:0.243, h:0.151, img:'img/obj/fire.png' },
+  { id:'tent',  x:0.574, y:0.455, w:0.376, h:0.250, img:'img/obj/tent.png' },
+  { id:'fire',  x:0.620, y:0.697, w:0.302, h:0.192, img:'img/obj/fire.png' },
 ];
 
 const MEALNAME = { breakfast:'早餐', lunch:'午餐', dinner:'晚餐' };
