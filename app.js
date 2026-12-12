@@ -1,13 +1,13 @@
-/* 「＜」场景页 · 数据与交互 */
+﻿/* 「＜」场景页 · 数据与交互 */
 const KEY = 'lt-data-v2';
 
 /* 五个物品的位置：单位是「屏幕宽/高的百分比」 */
 const SPOTS = [
-  { id:'moon',  x:0.090, y:0.090, w:0.260, h:0.170, img:'img/moon.png' },
-  { id:'raven', x:0.020, y:0.460, w:0.300, h:0.200, img:'img/cut/raven.png' },
-  { id:'wolf',  x:0.310, y:0.450, w:0.300, h:0.400, img:'img/cut/wolf.png' },
-  { id:'tent',  x:0.600, y:0.430, w:0.380, h:0.310, img:'img/cut/tent.png' },
-  { id:'fire',  x:0.650, y:0.660, w:0.220, h:0.200, img:'img/cut/fire.png' },
+  { id:'moon',  x:0.089, y:0.102, w:0.261, h:0.148, img:'img/obj/moon.png' },
+  { id:'raven', x:0.000, y:0.474, w:0.504, h:0.240, img:'img/obj/raven.png' },
+  { id:'wolf',  x:0.249, y:0.372, w:0.582, h:0.536, img:'img/obj/wolf.png' },
+  { id:'tent',  x:0.535, y:0.439, w:0.459, h:0.361, img:'img/obj/tent.png' },
+  { id:'fire',  x:0.583, y:0.605, w:0.329, h:0.280, img:'img/obj/fire.png' },
 ];
 
 const MEALNAME = { breakfast:'早餐', lunch:'午餐', dinner:'晚餐' };
@@ -91,8 +91,8 @@ function layout() {
     el.style.left = left + 'px'; el.style.top = top + 'px';
     el.style.width = w + 'px'; el.style.height = h + 'px';
     el.style.backgroundImage = 'url("' + sp.img + '")';
-    el.style.backgroundSize = 'contain';
-    el.style.backgroundPosition = 'center';
+    el.style.backgroundSize = '100% 100%';
+    el.style.backgroundPosition = '0 0';
   });
 }
 
