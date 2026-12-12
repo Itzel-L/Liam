@@ -11,7 +11,7 @@ body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;col
 .spot{
   position:absolute;cursor:pointer;
   background-repeat:no-repeat;
-  background-size:contain;
+  background-size:100% 100%;
   background-position:center;
   opacity:0;
   transition:transform .28s cubic-bezier(.2,.8,.3,1), opacity .18s, filter .28s;
