@@ -18,7 +18,7 @@ body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;col
 }
 .spot.live{
   opacity:1;
-  transform:scale(1.12);
+  transform:scale(var(--sp-scale, 1.12));
   filter:drop-shadow(0 0 14px rgba(255,206,120,.85)) drop-shadow(0 0 34px rgba(255,170,70,.40));
 }
 body.cal .spot{opacity:1;filter:drop-shadow(0 0 8px rgba(0,255,255,.55))}
