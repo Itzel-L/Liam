@@ -2,31 +2,32 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#070b1c">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="＜">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
 <title>＜</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="home">
 
 <div id="stage">
-  <img class="bg" id="bgPort" src="img/portrait.jpg" alt="">
-  <img class="bg" id="bgLand" src="img/landscape.jpg" alt="">
+  <img id="bg" src="img/portrait.jpg" alt="">
+  <div class="quote" id="quote"></div>
 </div>
 
-<div class="date" id="dateTxt"></div>
-<div class="quote" id="quote"></div>
+<div class="date" id="date"></div>
 
-<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
-  <div class="panel" id="panel"></div>
+<div class="bar">
+  <div class="legend" id="legend">
+    <div class="lg"><span>🌕</span>：日记</div>
+    <div class="lg"><span>🐦</span>：1</div>
+    <div class="lg"><span>🐺</span>：&lt;</div>
+    <div class="lg"><span>🔥</span>：健康</div>
+    <div class="lg"><span>⛺</span>：对话</div>
+  </div>
 </div>
+
 <div class="toast" id="toast"></div>
-
-<script src="app.js"></script>
+<script src="core.js"></script>
+<script src="home.js"></script>
 </body>
 </html>
