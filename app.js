@@ -3,11 +3,11 @@ const KEY = 'lt-data-v2';
 
 /* 五个物品的位置：单位是「屏幕宽/高的百分比」 */
 const SPOTS = [
-  { id:'moon',  x:0.099, y:0.107, w:0.242, h:0.137, img:'img/obj/moon.png' },
-  { id:'raven', x:0.028, y:0.516, w:0.271, h:0.125, img:'img/obj/raven.png', scale:1.16 },
-  { id:'wolf',  x:0.303, y:0.536, w:0.299, h:0.261, img:'img/obj/wolf.png' },
-  { id:'tent',  x:0.549, y:0.350, w:0.446, h:0.370, img:'img/obj/tent.png' },
-  { id:'fire',  x:0.599, y:0.706, w:0.283, h:0.168, img:'img/obj/fire.png' },
+  { id:'moon',  x:0.099, y:0.107, w:0.242, h:0.137, img:'img/obj/moon.png',  scale:1.2 },
+  { id:'raven', x:0.020, y:0.516, w:0.399, h:0.115, img:'img/obj/raven.png', scale:1.2 },
+  { id:'wolf',  x:0.303, y:0.536, w:0.299, h:0.261, img:'img/obj/wolf.png',  scale:1.2 },
+  { id:'tent',  x:0.549, y:0.350, w:0.446, h:0.370, img:'img/obj/tent.png',  scale:1.2 },
+  { id:'fire',  x:0.599, y:0.706, w:0.283, h:0.168, img:'img/obj/fire.png',  scale:1.2 },
 ];
 
 const MEALNAME = { breakfast:'早餐', lunch:'午餐', dinner:'晚餐' };
@@ -110,15 +110,27 @@ function buildSpots() {
 
     const zoomIn = () => {
       document.querySelectorAll('.spot').forEach(s => s.classList.remove('live'));
-      el.style.setProperty('--sp-scale', (sp.scale || 1.12));
+      el.style.setProperty('--sp-scale', (sp.scale || 1.2));
       el.classList.add('live');
     };
-    const zoomOut = () => { el.classList.remove('live'); };
+    const zoomOut = () => { el.classList.remove('live'); el.dataset.armed = ''; };
 
     el.addEventListener('mouseenter', zoomIn);
     el.addEventListener('mouseleave', zoomOut);
-    el.addEventListener('touchstart', () => { zoomIn(); setTimeout(zoomOut, 420); }, { passive: true });
-    el.addEventListener('click', () => { if (!CAL) openSheet(sp.id); });
+    el.addEventListener('touchstart', zoomIn, { passive: true });
+
+    /* 点一下放大，再点一下才进页面 */
+    el.addEventListener('click', () => {
+      if (CAL) return;
+      if (el.dataset.armed === '1') {
+        el.dataset.armed = '';
+        openSheet(sp.id);
+        return;
+      }
+      el.dataset.armed = '1';
+      zoomIn();
+      setTimeout(() => { if (el.dataset.armed === '1') { el.dataset.armed = ''; el.classList.remove('live'); } }, 3000);
+    });
     stage.appendChild(el);
   });
   if (CAL) document.body.classList.add('cal');
