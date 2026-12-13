@@ -4,7 +4,7 @@ const KEY = 'lt-data-v2';
 /* 五个物品的位置：单位是「屏幕宽/高的百分比」 */
 const SPOTS = [
   { id:'moon',  x:0.099, y:0.107, w:0.242, h:0.137, img:'img/obj/moon.png' },
-  { id:'raven', x:0.027, y:0.516, w:0.274, h:0.116, img:'img/obj/raven.png', scale:1.16 },
+  { id:'raven', x:0.007, y:0.506, w:0.315, h:0.135, img:'img/obj/raven_new.png' },
   { id:'wolf',  x:0.303, y:0.536, w:0.299, h:0.261, img:'img/obj/wolf.png' },
   { id:'tent',  x:0.549, y:0.350, w:0.446, h:0.370, img:'img/obj/tent.png' },
   { id:'fire',  x:0.599, y:0.706, w:0.283, h:0.168, img:'img/obj/fire.png' },
