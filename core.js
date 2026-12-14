@@ -203,7 +203,86 @@ function toast(m){
 }
 function go(p){ location.href = p; }
 
-/* ---------- 健康数据（本地缓存；明天由 icu 同步写入） ---------- */
+/* ---------- intervals.icu 直连（不需要电脑） ---------- */
+const ICU_KEY = 'lt-icu';
+const ICU_DEFAULT = { id:'i846411', key:'6h3f0n5kmijrnqh030esusykn' };
+
+function icuCfg(){
+  try{ const j = JSON.parse(localStorage.getItem(ICU_KEY)); if(j && j.id && j.key) return j; }catch(e){}
+  return ICU_DEFAULT;
+}
+function icuSet(id, key){
+  localStorage.setItem(ICU_KEY, JSON.stringify({ id, key }));
+}
+function icuAuth(){
+  const c = icuCfg();
+  return { Authorization: 'Basic ' + btoa('API_KEY:' + c.key) };
+}
+function icuDay(d){ return d.toISOString().slice(0,10); }
+
+async function icuPull(days){
+  const c = icuCfg();
+  const n = days || 120;
+  const now = new Date();
+  const from = new Date(now.getTime() - n * 86400000);
+  const oldest = icuDay(from), newest = icuDay(now);
+  const base = 'https://intervals.icu/api/v1/athlete/' + c.id;
+
+  let w = [], a = [];
+  try{
+    const r = await fetch(base + '/wellness?oldest=' + oldest + '&newest=' + newest, { headers: icuAuth() });
+    if(r.ok) w = await r.json();
+  }catch(e){}
+  try{
+    const r = await fetch(base + '/activities?oldest=' + oldest + '&newest=' + newest, { headers: icuAuth() });
+    if(r.ok) a = await r.json();
+  }catch(e){}
+
+  if(!Array.isArray(w)) w = [];
+  if(!Array.isArray(a)) a = [];
+
+  const byDay = {};
+  a.forEach(x => {
+    const d = (x.start_date_local || x.start_date || '').slice(0,10);
+    if(!d) return;
+    (byDay[d] = byDay[d] || []).push({
+      name: x.name || x.type || '运动',
+      type: x.type || '',
+      movingSecs: x.moving_time || 0,
+      distance: x.distance || 0,
+      avgHR: x.average_heartrate || null,
+      load: x.icu_training_load || null
+    });
+  });
+
+  const rows = w.map(x => ({
+    d: x.id,
+    steps: x.steps || 0,
+    sleepMin: x.sleepSecs ? Math.round(x.sleepSecs / 60) : 0,
+    rhr: x.restingHR || 0,
+    hrv: (x.hrvSDNN || x.hrv) || 0,
+    sleepScore: x.sleepScore || 0,
+    weight: x.weight || 0,
+    menstrual: x.menstrualPhase || '',
+    acts: byDay[x.id] || []
+  })).filter(x => x.d);
+
+  if(rows.length) mergeHealth(rows);
+  return rows.length > 0;
+}
+
+/* 首次打开：先用打包进 APK 的离线快照 */
+async function loadBundledHealth(){
+  try{
+    const r = await fetch('data/health.json', { cache: 'no-store' });
+    if(r.ok){
+      const list = await r.json();
+      if(Array.isArray(list) && list.length) mergeHealth(list);
+    }
+  }catch(e){}
+}
+
+/* ---------- 健康数据（本地缓存） ---------- */
 const HEALTH_KEY = 'lt-health';
 /* 电脑端同步地址：Tailscale、家里 WiFi、手机热点，依次试 */
 const HEALTH_SYNC = '';
