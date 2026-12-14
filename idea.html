@@ -1,0 +1,40 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#f7f3e8">
+<title>灵感 · ＜</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+<div class="top"><button class="back" onclick="go('index.html')">‹</button><h1><span class="hicon">🐺</span>灵感</h1><button class="gear" onclick="themeSheet()">⚙</button></div>
+<div class="wrap">
+  <div class="sub">随手记，想到什么就丢进来</div>
+  <div id="ideas"></div>
+  <div class="btnrow">
+    <input type="text" id="ii" placeholder="记一句…" onkeydown="if(event.key==='Enter')addIdea()">
+    <button onclick="addIdea()">记下</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="core.js"></script>
+<script>
+function render(){
+  const list = load().ideas.slice().reverse();
+  document.getElementById('ideas').innerHTML = list.length
+    ? list.map((x,i)=>'<div class="row" onclick="delIdea('+(list.length-1-i)+')"><div class="t">'+esc(x.t)+'</div><span class="hint">'+x.d+'</span></div>').join('')
+    : '<div class="hint">还是空的。</div>';
+}
+function addIdea(){
+  const el=document.getElementById('ii'), v=el.value.trim(); if(!v) return;
+  const d=load(); d.ideas.push({t:v, d:todayKey()}); save(d); el.value=''; render(); toast('记下了');
+}
+async function delIdea(i){
+  if(!(await uiConfirm('删掉这条？'))) return;
+  const d=load(); d.ideas.splice(i,1); save(d); render();
+}
+render();
+</script>
+</body>
+</html>
