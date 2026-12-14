@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>健康 · ＜</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+
+<div class="top">
+  <button class="back" onclick="go('index.html')">‹</button>
+  <h1><span class="hicon">🔥</span>健康</h1>
+  <button class="gear" onclick="themeSheet()">⚙</button>
+</div>
+
+<div class="wrap">
+
+  <div class="tabs">
+    <button class="tab on" data-p="week" onclick="pick('week')">周</button>
+    <button class="tab" data-p="month" onclick="pick('month')">月</button>
+    <button class="tab" data-p="year" onclick="pick('year')">年</button>
+  </div>
+
+  <div class="sub" id="range" style="margin-top:2px"></div>
+
+  <div class="money">
+    <div class="m"><span>日均步数</span><b id="avgSteps">—</b></div>
+    <div class="m"><span>平均睡眠</span><b id="sleep">—</b></div>
+    <div class="m"><span>静息心率</span><b id="rhr">—</b></div>
+  </div>
+
+  <div class="row" style="margin-top:10px">
+    <div class="t">这段时间步数</div><span class="kcal" id="steps">—</span>
+  </div>
+  <div class="row">
+    <div class="t">运动次数</div><span class="kcal" id="acts">—</span>
+  </div>
+
+  <div class="sub">我的话</div>
+  <div class="card"><div class="minebox" id="say"></div></div>
+
+  <div class="sub">最近几天</div>
+  <div id="list"></div>
+
+  <div class="btnrow">
+    <button onclick="refresh()">刷新数据</button>
+  </div>
+  <div class="hint" id="src"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="core.js"></script>
+<script>
+let period = 'week';
+
+function pick(p){
+  period = p;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  render();
+}
+
+function render(){
+  const s = healthStats(period);
+  document.getElementById('range').textContent = s.label + '　' + s.from + ' → ' + s.to;
+
+  document.getElementById('avgSteps').textContent = s.avgSteps || '—';
+  document.getElementById('sleep').textContent = s.sleep ? (Math.floor(s.sleep/60) + 'h' + (s.sleep%60) + 'm') : '—';
+  document.getElementById('rhr').textContent = s.rhr || '—';
+  document.getElementById('steps').textContent = s.steps ? s.steps.toLocaleString() : '—';
+  document.getElementById('acts').textContent = s.acts || '—';
+
+  document.getElementById('say').textContent = makeHealthSummary(period);
+
+  const rows = s.list.slice(-7).reverse();
+  document.getElementById('list').innerHTML = rows.length
+    ? rows.map(x => '<div class="row"><div class="t">' + x.d + '</div><span class="kcal">'
+        + (x.steps || 0) + ' 步' + (x.sleepMin ? ' · ' + Math.round(x.sleepMin/60) + 'h' : '') + '</span></div>').join('')
+    : '<div class="hint">还没有数据。手环接上后会自己填充。</div>';
+
+  document.getElementById('src').textContent = HEALTH_SYNC
+    ? '数据来源：' + HEALTH_SYNC
+    : '数据来源：本地缓存（还没接 intervals.icu）';
+}
+
+async function refresh(){
+  const ok = await pullHealth();
+  render();
+  toast(ok ? '已从电脑拉到新数据' : (HEALTH_SYNC ? '拉取失败，用本地缓存' : '还没接数据源'));
+}
+
+render();
+</script>
+</body>
+</html>
