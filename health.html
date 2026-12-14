@@ -5,92 +5,334 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>健康 · ＜</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="health.css">
 </head>
-<body class="page">
+<body class="hpage">
 
-<div class="top">
-  <button class="back" onclick="go('index.html')">‹</button>
-  <h1><span class="hicon">🔥</span>健康</h1>
-  <button class="gear" onclick="themeSheet()">⚙</button>
+<div class="htop">
+  <button class="hback" id="back" onclick="go('index.html')">‹</button>
+  <div class="htitle" id="ttl">今日</div>
+  <button class="hgear" onclick="themeSheet()">⚙</button>
 </div>
 
-<div class="wrap">
+<!-- ===== 今日 ===== -->
+<div id="home">
+  <div class="hwrap">
 
-  <div class="tabs">
-    <button class="tab on" data-p="week" onclick="pick('week')">周</button>
-    <button class="tab" data-p="month" onclick="pick('month')">月</button>
-    <button class="tab" data-p="year" onclick="pick('year')">年</button>
+    <div class="stepsline">
+      <span class="stepicon">👟</span>
+      <span id="stepsBig">0</span><span class="stepgoal">/ 10,000 步</span>
+    </div>
+    <div class="probar"><div class="profill" id="profill"></div></div>
+
+    <div class="strip">
+      <div class="stripitem">
+        <div class="snum" id="s_rhr">—</div><div class="slbl">静息心率</div>
+      </div>
+      <div class="stripitem">
+        <div class="snum" id="s_kcal">—</div><div class="slbl">活动热量</div>
+      </div>
+      <div class="stripitem">
+        <div class="snum" id="s_steps">—</div><div class="slbl">步数</div>
+      </div>
+      <div class="stripitem">
+        <div class="snum" id="s_sleep">—</div><div class="slbl">睡眠时长</div>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <div class="hcard wide" onclick="open_('steps')">
+        <div class="clbl">步数</div>
+        <div class="cbig"><span id="c_steps">—</span><span class="cunit">步</span></div>
+        <div class="spark" id="spark_steps"></div>
+        <div class="cfoot">近 7 天</div>
+      </div>
+
+      <div class="hcard" onclick="open_('sleep')">
+        <div class="clbl">睡眠</div>
+        <div class="cbig"><span id="c_sleeph">—</span><span class="cunit">小时</span><span id="c_sleepm" class="cnum2"></span><span class="cunit">分钟</span></div>
+        <div class="sleepbar"><div id="sb1" class="sb"></div><div id="sb2" class="sb sb2"></div><div id="sb3" class="sb sb3"></div></div>
+        <div class="cfoot" id="c_sleepfoot">—</div>
+      </div>
+
+      <div class="hcard" onclick="open_('rhr')">
+        <div class="clbl">心脏健康</div>
+        <div class="cbig"><span id="c_rhr">—</span><span class="cunit">次/分</span></div>
+        <div class="pulse" id="pulse">
+          <svg viewBox="0 0 100 28" preserveAspectRatio="none">
+            <polyline points="0,16 8,16 12,6 16,22 20,14 26,16 34,16 38,4 42,24 46,16 54,16 58,9 62,20 66,16 74,16 78,7 82,22 88,16 100,16"
+                      fill="none" stroke="#FF5A72" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="cfoot">今天静息心率</div>
+      </div>
+
+      <div class="hcard" onclick="open_('acts')">
+        <div class="clbl">运动记录</div>
+        <div class="cbig"><span id="c_km">0</span><span class="cunit">公里</span></div>
+        <div class="cfoot" id="c_actfoot">今天没有记录</div>
+      </div>
+
+      <div class="hcard" onclick="open_('cycle')">
+        <div class="clbl">生理周期</div>
+        <div class="cbig"><span id="c_cycle">—</span></div>
+        <div class="cyclebar" id="cyclebar"></div>
+        <div class="cfoot" id="c_cyclefoot">—</div>
+      </div>
+
+      <div class="hcard" onclick="open_('sleep')">
+        <div class="clbl">睡眠评分</div>
+        <div class="cbig"><span id="c_score">—</span><span class="cunit">分</span></div>
+        <div class="gauge"><div class="gfill" id="gfill"></div></div>
+        <div class="cfoot" id="c_scorefoot">—</div>
+      </div>
+
+    </div>
+
+    <div class="talkcard">
+      <div class="clbl">今天的话</div>
+      <div class="minebox" id="say"></div>
+    </div>
+
+    <div class="hbtns">
+      <button class="hbtn" onclick="refresh()">同步数据</button>
+    </div>
+    <div class="hsrc" id="src"></div>
   </div>
+</div>
 
-  <div class="sub" id="range" style="margin-top:2px"></div>
+<!-- ===== 详情 ===== -->
+<div id="detail" style="display:none">
+  <div class="hwrap">
+    <div class="hbig" id="d_main">—</div>
+    <div class="hsub" id="d_sub"></div>
 
-  <div class="money">
-    <div class="m"><span>日均步数</span><b id="avgSteps">—</b></div>
-    <div class="m"><span>平均睡眠</span><b id="sleep">—</b></div>
-    <div class="m"><span>静息心率</span><b id="rhr">—</b></div>
+    <div class="htabs">
+      <button class="htab on" data-p="day" onclick="pick('day')">日</button>
+      <button class="htab" data-p="week" onclick="pick('week')">周</button>
+      <button class="htab" data-p="month" onclick="pick('month')">月</button>
+      <button class="htab" data-p="year" onclick="pick('year')">年</button>
+    </div>
+
+    <div class="hchart" id="chart"></div>
+
+    <div class="hcard flatchart">
+      <div class="clbl" id="d_range">—</div>
+      <div id="d_list"></div>
+    </div>
+
+    <div class="talkcard">
+      <div class="clbl">我的话</div>
+      <div class="minebox" id="d_say"></div>
+    </div>
   </div>
-
-  <div class="row" style="margin-top:10px">
-    <div class="t">这段时间步数</div><span class="kcal" id="steps">—</span>
-  </div>
-  <div class="row">
-    <div class="t">运动次数</div><span class="kcal" id="acts">—</span>
-  </div>
-
-  <div class="sub">我的话</div>
-  <div class="card"><div class="minebox" id="say"></div></div>
-
-  <div class="sub">最近几天</div>
-  <div id="list"></div>
-
-  <div class="btnrow">
-    <button onclick="refresh()">刷新数据</button>
-  </div>
-  <div class="hint" id="src"></div>
-
 </div>
 
 <div class="toast" id="toast"></div>
 <script src="core.js"></script>
 <script>
-let period = 'week';
+let metric = 'steps';
+let period = 'day';
+let current = 'home';
 
-function pick(p){
-  period = p;
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.p === p));
-  render();
+const TITLE = { steps:'步数', sleep:'睡眠', rhr:'静息心率', acts:'运动记录', cycle:'生理周期' };
+const GOAL = 10000;
+
+function todayRow(){ return healthOf(todayKey()) || {}; }
+function fmtSleep(min){
+  if(!min) return '—';
+  const h = Math.floor(min/60), m = min % 60;
+  return m ? (h + 'h' + m + 'm') : (h + 'h');
+}
+function dayBefore(k){
+  const d = new Date(k + 'T00:00:00'); d.setDate(d.getDate() - 1); return keyOf(d);
 }
 
-function render(){
-  const s = healthStats(period);
-  document.getElementById('range').textContent = s.label + '　' + s.from + ' → ' + s.to;
+/* ---------- 首页 ---------- */
+function renderHome(){
+  const t = todayRow();
 
-  document.getElementById('avgSteps').textContent = s.avgSteps || '—';
-  document.getElementById('sleep').textContent = s.sleep ? (Math.floor(s.sleep/60) + 'h' + (s.sleep%60) + 'm') : '—';
-  document.getElementById('rhr').textContent = s.rhr || '—';
-  document.getElementById('steps').textContent = s.steps ? s.steps.toLocaleString() : '—';
-  document.getElementById('acts').textContent = s.acts || '—';
+  const steps = t.steps || 0;
+  document.getElementById('stepsBig').textContent = steps.toLocaleString();
+  document.getElementById('profill').style.width = Math.min(100, steps / GOAL * 100) + '%';
 
-  document.getElementById('say').textContent = makeHealthSummary(period);
+  document.getElementById('s_rhr').textContent = t.rhr || '—';
+  document.getElementById('s_kcal').textContent = t.kcal || 0;
+  document.getElementById('s_steps').textContent = steps.toLocaleString();
+  document.getElementById('s_sleep').textContent = t.sleepMin ? (Math.round(t.sleepMin/60*10)/10) : '—';
 
-  const rows = s.list.slice(-7).reverse();
-  document.getElementById('list').innerHTML = rows.length
-    ? rows.map(x => '<div class="row"><div class="t">' + x.d + '</div><span class="kcal">'
-        + (x.steps || 0) + ' 步' + (x.sleepMin ? ' · ' + Math.round(x.sleepMin/60) + 'h' : '') + '</span></div>').join('')
-    : '<div class="hint">还没有数据。手环接上后会自己填充。</div>';
+  document.getElementById('c_steps').textContent = steps.toLocaleString();
+  document.getElementById('spark_steps').innerHTML = spark(7, 'steps', '#FF8A3D', steps);
 
-  document.getElementById('src').textContent = HEALTH_SYNC
-    ? '数据来源：' + HEALTH_SYNC
-    : '数据来源：本地缓存（还没接 intervals.icu）';
+  document.getElementById('c_sleeph').textContent = t.sleepMin ? Math.floor(t.sleepMin/60) : '—';
+  document.getElementById('c_sleepm').textContent = t.sleepMin ? (t.sleepMin%60) : '';
+  const p = t.sleepMin ? Math.min(1, t.sleepMin / 480) : 0;
+  document.getElementById('sb1').style.width = (p*100) + '%';
+  document.getElementById('sb2').style.width = (p*100) + '%';
+  document.getElementById('sb3').style.width = (p*100) + '%';
+  document.getElementById('c_sleepfoot').textContent = t.d ? t.d.slice(5) : '—';
+
+  document.getElementById('c_rhr').textContent = t.rhr || '—';
+
+  const acts = t.acts || [];
+  const km = acts.reduce((a,x) => a + (x.distance || 0), 0) / 1000;
+  document.getElementById('c_km').textContent = km ? (Math.round(km*100)/100) : 0;
+  document.getElementById('c_actfoot').textContent = acts.length
+    ? (acts[0].name + '　' + Math.round((acts[0].movingSecs||0)/60) + ' 分钟') : '今天没有记录';
+
+  const cyc = t.menstrual;
+  document.getElementById('c_cycle').textContent = cyc ? ({PERIOD:'经期',FOLLICULAR:'卵泡期',OVULATION:'排卵期',LUTEAL:'黄体期'}[cyc] || cyc) : '—';
+  document.getElementById('cyclebar').innerHTML = cycleDots(t);
+  document.getElementById('c_cyclefoot').textContent = t.d ? t.d.slice(5) : '—';
+
+  document.getElementById('c_score').textContent = t.sleepScore || '—';
+  document.getElementById('gfill').style.width = (t.sleepScore ? t.sleepScore : 0) + '%';
+
+  document.getElementById('gfill').style.background = t.sleepScore >= 80 ? '#5FD08A' : (t.sleepScore >= 60 ? '#FFC24B' : '#FF6B6B');
+  document.getElementById('c_scorefoot').textContent = t.sleepScore ? (t.sleepScore >= 80 ? '睡得不错' : '还得早一点') : '—';
+
+  document.getElementById('say').textContent = makeHealthSummary('day');
+  const c = icuCfg();
+  const last = getHealth().slice(-1)[0];
+  document.getElementById('src').textContent = '来源 intervals.icu · ' + c.id + (last ? ' · ' + last.d : '');
+}
+
+function cycleDots(t){
+  const phase = t.menstrual;
+  const idx = {PERIOD:0,FOLLICULAR:1,OVULATION:2,LUTEAL:3}[phase];
+  let s = '';
+  for(let i = 0; i < 28; i++){
+    const on = idx === undefined ? false : (i >= idx*7 && i < idx*7 + 7);
+    s += '<span class="cd' + (on ? ' on p' + idx : '') + '"></span>';
+  }
+  return s;
+}
+
+function spark(n, key, color, latest){
+  const vals = [];
+  for(let i = n-1; i >= 0; i--){
+    const d = new Date(Date.now() - i*86400000);
+    const k = keyOf(d);
+    vals.push((healthOf(k) || {})[key] || 0);
+  }
+  const max = Math.max(1, ...vals);
+  return vals.map(v => '<span class="sp" style="height:' + Math.max(4, Math.round(v/max*100)) + '%;background:' + (v ? color : '#2a2a2a') + '"></span>').join('');
+}
+
+/* ---------- 详情 ---------- */
+function open_(m){
+  metric = m; period = 'day'; current = 'detail';
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('detail').style.display = 'block';
+  document.getElementById('ttl').textContent = TITLE[m] || '详情';
+  document.querySelectorAll('.htab').forEach(b => b.classList.toggle('on', b.dataset.p === 'day'));
+  renderDetail();
+}
+function pick(p){
+  period = p;
+  document.querySelectorAll('.htab').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  renderDetail();
+}
+
+function series(metric, period){
+  const now = new Date();
+  if(period === 'day') return [{ label:'今天', v:(todayRow())[metric] || 0 }];
+  if(period === 'week' || period === 'month'){
+    const n = period === 'week' ? 7 : 30;
+    const out = [];
+    for(let i = n-1; i >= 0; i--){
+      const d = new Date(now.getTime() - i*86400000);
+      const k = keyOf(d);
+      out.push({ label:(d.getMonth()+1)+'/'+d.getDate(), v:(healthOf(k) || {})[metric] || 0 });
+    }
+    return out;
+  }
+  const all = getHealth();
+  const y = now.getFullYear();
+  const out = [];
+  for(let m = 0; m < 12; m++){
+    const rows = all.filter(x => { const dd = new Date(x.d+'T00:00:00'); return dd.getFullYear()===y && dd.getMonth()===m; });
+    const vals = rows.map(x => x[metric] || 0).filter(v => v > 0);
+    out.push({ label:(m+1)+'月', v: vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : 0 });
+  }
+  return out;
+}
+
+function renderDetail(){
+  const s = series(metric, period);
+  const vals = s.map(x => x.v).filter(v => v > 0);
+  const avg = vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : 0;
+  const max = vals.length ? Math.max(...vals) : 0;
+
+  let main = '—', sub = '';
+  if(period === 'day'){
+    const t = todayRow();
+    if(metric === 'sleep'){ main = fmtSleep(t.sleepMin); sub = t.sleepScore ? ('评分 ' + t.sleepScore) : ''; }
+    else if(metric === 'steps'){ main = (t.steps || 0).toLocaleString() + ' 步'; sub = '目标 ' + GOAL.toLocaleString(); }
+    else { main = (t[metric] || '—') + (metric === 'rhr' ? ' bpm' : ''); sub = '今天'; }
+  } else {
+    if(metric === 'sleep'){ main = fmtSleep(avg); sub = '日均 · 最长 ' + fmtSleep(max); }
+    else { main = avg.toLocaleString() + ' ' + (metric === 'rhr' ? 'bpm' : '步'); sub = '日均 · 最高 ' + max; }
+  }
+  document.getElementById('d_main').textContent = main;
+  document.getElementById('d_sub').textContent = sub;
+  document.getElementById('d_range').textContent = {day:'今天', week:'最近 7 天', month:'最近 30 天', year:'本年按月平均'}[period];
+
+  /* 折线/柱 */
+  const H = 140, W = 320;
+  const n = s.length;
+  const step = W / Math.max(1, n - 1);
+  const pts = s.map((x, i) => {
+    const y = H - (max ? x.v / max * (H - 10) : 0);
+    return [i * step, Math.max(6, y)];
+  });
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const dots = pts.length <= 10
+    ? pts.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="#FF8A3D"/>').join('')
+    : '';
+  const color = metric === 'sleep' ? '#8B6CFF' : (metric === 'rhr' ? '#FF5A72' : '#FF8A3D');
+  document.getElementById('chart').innerHTML =
+    '<svg viewBox="0 0 ' + W + ' ' + (H + 8) + '" width="100%" height="160">'
+    + '<path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round"/>'
+    + dots + '</svg>';
+
+  const rows = period === 'day'
+    ? [{ label:'今天', v:(todayRow())[metric] || 0 }]
+    : s.slice().reverse().slice(0, 12).map(x => ({ label:x.label, v:x.v }));
+  document.getElementById('d_list').innerHTML = rows.map(x =>
+    '<div class="hrow"><div class="ht">' + x.label + '</div><div class="hv">'
+    + (metric === 'sleep' ? fmtSleep(x.v) : (x.v ? x.v.toLocaleString() : '—')) + '</div></div>').join('');
+
+  document.getElementById('d_say').textContent = sayFor(metric, period, avg, max, vals.length);
+}
+
+function sayFor(m, p, avg, max, n){
+  if(!n) return '这段还没有数据。手环戴起来，我自然就知道了。';
+  const tail = ['嗯，我看着。','别硬撑，该歇就歇。','还行，稳住。','你自己心里有数。'][dayIndex() % 4];
+  if(m === 'sleep') return '平均睡 ' + fmtSleep(avg) + '，最长 ' + fmtSleep(max) + '。' + tail;
+  if(m === 'rhr') return '静息心率平均 ' + avg + '。' + tail;
+  return '日均 ' + avg + '，最高 ' + max + '。' + tail;
 }
 
 async function refresh(){
-  const ok = await pullHealth();
-  render();
-  toast(ok ? '已从电脑拉到新数据' : (HEALTH_SYNC ? '拉取失败，用本地缓存' : '还没接数据源'));
+  toast('正在同步…');
+  const ok = await icuPull(120);
+  renderHome(); if(current === 'detail') renderDetail();
+  toast(ok ? '同步好了' : '同步失败：检查网络或 key');
 }
 
-render();
+document.getElementById('back').onclick = function(){
+  if(current === 'detail'){
+    current = 'home';
+    document.getElementById('detail').style.display = 'none';
+    document.getElementById('home').style.display = 'block';
+    document.getElementById('ttl').textContent = '今日';
+  } else go('index.html');
+};
+
+renderHome();
+loadBundledHealth().then(() => { renderHome(); icuPull(120).then(ok => { if(ok) renderHome(); }); });
 </script>
 </body>
 </html>
