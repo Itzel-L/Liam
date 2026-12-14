@@ -1,4 +1,4 @@
-/* 健康页专用：暗色卡片风 */
+﻿/* 健康页专用：暗色卡片风 */
 body.hpage{background:#000;color:#F2F2F2}
 body.hpage .htop{
   position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;
@@ -77,3 +77,6 @@ body.hpage .hback,body.hpage .hgear{
 .flatchart .hrow:last-child{border-bottom:none}
 .flatchart .ht{font-size:14px;color:#C9C9CD}
 .flatchart .hv{font-size:14px;color:#F2F2F2;font-variant-numeric:tabular-nums}
+.hmetric{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.hm{background:#141416;border:none;color:#9A9A9E;border-radius:10px;padding:8px 14px;font-size:13px}
+.hm.on{background:#2A2A2E;color:#F2F2F2}
