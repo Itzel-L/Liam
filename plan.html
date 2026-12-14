@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>规划 · ＜</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+
+<div class="top">
+  <button class="back" onclick="go('index.html')">‹</button>
+  <h1><span class="hicon">🐦</span>规划</h1>
+  <button class="gear" onclick="themeSheet()">⚙</button>
+</div>
+
+<div class="wrap">
+
+  <div class="bar2">
+    <button class="chip" id="chip" onclick="pickDate()">今天</button>
+    <input type="date" id="dp" style="position:absolute;opacity:0;width:1px;height:1px;left:-99px" onchange="setDate(this.value)">
+    <span style="flex:1"></span>
+    <button class="plus" onclick="newPlan()">＋</button>
+  </div>
+
+  <div id="plans"></div>
+
+  <div class="bar2" style="margin-top:26px">
+    <div class="sub" style="margin:0">番茄钟</div>
+    <span style="flex:1"></span>
+    <button class="plus" onclick="newTimer()">＋</button>
+  </div>
+  <div id="timers"></div>
+
+  <div class="nowrun" id="nowrun" style="display:none">
+    <div class="clock" id="clock">00:00</div>
+    <div class="sub" id="tname" style="margin:0"></div>
+    <div class="btnrow" style="justify-content:center">
+      <button onclick="tToggle()" id="tbtn">暂停</button>
+      <button onclick="tStop()">结束</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="core.js"></script>
+<script>
+let viewKey = todayKey();
+
+function chipText(){
+  if(viewKey === todayKey()) return '今天';
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  if(keyOf(y) === viewKey) return '昨天';
+  return viewKey.slice(5);
+}
+function pickDate(){
+  const dp = document.getElementById('dp');
+  dp.value = viewKey;
+  dp.click();
+}
+function setDate(v){
+  if(!v) return;
+  viewKey = v;
+  render();
+}
+
+function render(){
+  document.getElementById('chip').textContent = chipText();
+  const {cur} = dayOf(viewKey);
+
+  document.getElementById('plans').innerHTML = cur.plans.length
+    ? cur.plans.map((x,i) => '<div class="row" onclick="toggle('+i+')">'
+        + '<div class="chk ' + (x.done ? 'on' : '') + '">' + (x.done ? '✓' : '') + '</div>'
+        + '<div class="t ' + (x.done ? 'done' : '') + '">' + esc(x.t) + '</div></div>').join('')
+    : '<div class="hint">还没有规划。点右边的 ＋ 加一条。</div>';
+
+  const timers = cur.tomato || [];
+  document.getElementById('timers').innerHTML = timers.length
+    ? timers.map((x,i) => '<div class="tm" data-i="'+i+'">'
+        + '<div class="tm-name">' + esc(x.name) + '</div>'
+        + '<div class="tm-min">' + x.minutes + ' 分</div>'
+        + '<button class="tm-go" onclick="tStart('+i+')">开始</button></div>').join('')
+    : '<div class="hint">还没有番茄钟。点右边的 ＋ 新建。</div>';
+
+  bindSwipe();
+
+  const t = cur.ntomato;
+  const box = document.getElementById('nowrun');
+  if(t && (t.running || t.left > 0)){
+    box.style.display = 'block';
+    document.getElementById('tname').textContent = t.name || '';
+    document.getElementById('tbtn').textContent = t.running ? '暂停' : '继续';
+    document.getElementById('clock').textContent = pad(Math.floor(t.left/60)) + ':' + pad(t.left%60);
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+async function newPlan(){
+  const v = await uiPrompt('要做什么？');
+  if(!v || !v.trim()) return;
+  const {d,cur} = dayOf(viewKey);
+  cur.plans.push({ t:v.trim(), done:false });
+  save(d); render();
+}
+function toggle(i){
+  const {d,cur} = dayOf(viewKey); cur.plans[i].done = !cur.plans[i].done; save(d); render();
+}
+
+async function newTimer(){
+  const n = await uiPrompt('这一轮叫什么？');
+  if(!n || !n.trim()) return;
+  const m = await uiPrompt('多少分钟？', '25');
+  const mm = parseInt(m || '0', 10);
+  if(!mm || mm <= 0){ toast('分钟要填数字'); return; }
+  const {d,cur} = dayOf(viewKey);
+  cur.tomato.push({ name:n.trim(), minutes:mm });
+  save(d); render(); toast('加好了');
+}
+function delTimer(i){
+  const {d,cur} = dayOf(viewKey); cur.tomato.splice(i,1); save(d); render(); toast('删了');
+}
+
+function tStart(i){
+  const {d,cur} = dayOf(viewKey);
+  const t = cur.tomato[i];
+  cur.ntomato = { id:'t'+Date.now(), name:t.name, left:t.minutes*60, running:true };
+  save(d); render();
+}
+function tToggle(){
+  const {d,cur} = dayOf(viewKey);
+  cur.ntomato.running = !cur.ntomato.running; save(d); render();
+}
+function tStop(){
+  const {d,cur} = dayOf(viewKey);
+  cur.ntomato = { running:false, left:0, name:'', id:'' }; save(d); render();
+}
+
+function bindSwipe(){
+  document.querySelectorAll('.tm').forEach(el => {
+    const i = +el.dataset.i;
+    let x0 = null, dx = 0;
+    el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; dx = 0; }, { passive:true });
+    el.addEventListener('touchmove', e => {
+      if(x0 === null) return;
+      dx = e.touches[0].clientX - x0;
+      if(dx < 0) el.style.transform = 'translateX(' + Math.max(-96, dx) + 'px)';
+    }, { passive:true });
+    el.addEventListener('touchend', () => {
+      if(dx < -64){ delTimer(i); } else { el.style.transform = ''; }
+      x0 = null;
+    });
+  });
+}
+
+setInterval(() => {
+  const {d,cur} = dayOf(viewKey);
+  const t = cur.ntomato;
+  if(!t || !t.running) return;
+  t.left--;
+  if(t.left <= 0){
+    t.running = false; t.left = 0; save(d); toast('这一轮结束了'); render(); return;
+  }
+  save(d);
+  const c = document.getElementById('clock');
+  if(c) c.textContent = pad(Math.floor(t.left/60)) + ':' + pad(t.left%60);
+}, 1000);
+
+render();
+</script>
+</body>
+</html>
