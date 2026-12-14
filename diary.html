@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>日记 · ＜</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+
+<div class="top">
+  <button class="back" onclick="go('index.html')">‹</button>
+  <h1><span class="hicon">🌕</span>日记</h1>
+  <button class="gear" onclick="themeSheet()">⚙</button>
+</div>
+
+<div class="wrap">
+
+  <div class="bar2">
+    <button class="chip" id="chip" onclick="pickDate()">今天</button>
+    <input type="date" id="dp" style="position:absolute;opacity:0;width:1px;height:1px;left:-99px" onchange="setDate(this.value)">
+  </div>
+
+  <div class="card">
+    <h3>你的日记</h3>
+    <textarea id="diary" placeholder="今天……"></textarea>
+    <div class="btnrow"><button onclick="saveDiary()">存下</button></div>
+  </div>
+
+  <div class="card">
+    <h3>我的日记</h3>
+    <div class="minebox" id="mine"></div>
+    <div class="btnrow"><button onclick="genMine()">生成日记</button></div>
+  </div>
+
+  <div class="sub">记账</div>
+  <div class="money">
+    <div class="m"><span>收入</span><b id="inc">0.00</b></div>
+    <div class="m"><span>支出</span><b id="exp">0.00</b></div>
+    <div class="m"><span>余额</span><b id="bal">0.00</b></div>
+  </div>
+  <div class="btnrow">
+    <button onclick="addMoney('in')">记收入</button>
+    <button onclick="addMoney('out')">记支出</button>
+    <button onclick="detail()">收支明细</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="core.js"></script>
+<script>
+let viewKey = todayKey();
+
+function chipText(){
+  if(viewKey === todayKey()) return '今天';
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  if(keyOf(y) === viewKey) return '昨天';
+  return viewKey.slice(5);
+}
+function pickDate(){
+  const dp = document.getElementById('dp');
+  dp.value = viewKey;
+  dp.click();
+}
+function setDate(v){ if(!v) return; viewKey = v; render(); }
+
+function render(){
+  document.getElementById('chip').textContent = chipText();
+  const {cur} = dayOf(viewKey);
+  document.getElementById('diary').value = cur.diary || '';
+  document.getElementById('mine').textContent = cur.mine || '（还没写。按下面那个按钮。）';
+  const b = dayBalance(viewKey);
+  document.getElementById('inc').textContent = money(b.inc);
+  document.getElementById('exp').textContent = money(b.exp);
+  document.getElementById('bal').textContent = money(b.bal);
+}
+function saveDiary(){
+  const v = document.getElementById('diary').value;
+  const {d,cur} = dayOf(viewKey); cur.diary = v; save(d); toast('存下了');
+}
+function genMine(){
+  const {d,cur} = dayOf(viewKey);
+  cur.mine = makeDiary(viewKey);
+  save(d); render(); toast('写好了');
+}
+async function addMoney(type){
+  const a = await uiPrompt(type === 'in' ? '收入多少？' : '支出多少？', '');
+  const amt = parseFloat(a || '0');
+  if(!amt || amt <= 0) return;
+  const note = await uiPrompt('备注（可不填）', '');
+  addEntry(viewKey, type, amt, note || '');
+  render(); toast('记上了');
+}
+function detail(){
+  const d = load();
+  const year = viewKey.slice(0,4), month = viewKey.slice(0,7);
+  const monthRows = d.ledger.filter(x => x.d.slice(0,7) === month);
+  const yearRows = d.ledger.filter(x => x.d.slice(0,4) === year);
+  const sum = rows => rows.reduce((a,x) => a + (x.type === 'in' ? x.amt : -x.amt), 0);
+  const list = monthRows.slice().reverse().map(x =>
+    '<div class="row"><div class="t">' + (x.note || '（无备注）') + '<div class="hint">' + x.d + '</div></div>'
+    + '<span class="kcal">' + (x.type === 'in' ? '+' : '-') + money(x.amt) + '</span></div>').join('')
+    || '<div class="hint">这个月还没有记录。</div>';
+
+  const html = '<div class="sheet on" onclick="if(event.target===this)closeSheet2()"><div class="panel">'
+    + '<h2>收支明细</h2>'
+    + '<div class="sub" style="margin-top:0">本月 ' + money(sum(monthRows)) + '　·　本年 ' + money(sum(yearRows)) + '</div>'
+    + list
+    + '<div class="btnrow"><button onclick="closeSheet2()">收起</button></div></div></div>';
+  const t = document.createElement('div');
+  t.id = 'sheet2'; t.innerHTML = html; document.body.appendChild(t);
+}
+function closeSheet2(){ const t = document.getElementById('sheet2'); if(t) t.remove(); }
+
+render();
+</script>
+</body>
+</html>
