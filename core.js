@@ -309,6 +309,18 @@ function mergeHealth(list){
 function healthOf(k){
   return getHealth().find(x => x.d === k) || null;
 }
+
+/* 生理周期：当天没有就往前找最近一次已知的阶段 */
+function menstrualOf(k){
+  const list = getHealth();
+  const base = new Date((k || todayKey()) + 'T00:00:00');
+  for(let i = 0; i < 12; i++){
+    const key = keyOf(dateAdd(base, -i));
+    const row = list.find(x => x.d === key);
+    if(row && row.menstrual) return { phase: row.menstrual, day: key, ago: i };
+  }
+  return null;
+}
 async function pullHealth(){
   for(const host of HEALTH_HOSTS){
     try{
