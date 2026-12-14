@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>对话 · ＜</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+
+<div class="top">
+  <button class="back" onclick="go('index.html')">‹</button>
+  <h1><span class="hicon">⛺</span>对话</h1>
+  <button class="gear" onclick="themeSheet()">⚙</button>
+</div>
+
+<div class="chatwrap" id="chat"></div>
+
+<div class="chatbar">
+  <input type="text" id="say" placeholder="说点什么…" onkeydown="if(event.key==='Enter')send()">
+  <button onclick="send()">发送</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="core.js"></script>
+<script>
+function render(){
+  const c = chatOf();
+  document.getElementById('chat').innerHTML = c.length
+    ? c.map(m => '<div class="msg '+(m.from==='me'?'me':'her')+'"><div class="bubble">'+esc(m.text)+'</div></div>').join('')
+    : '<div class="hint" style="text-align:center;margin-top:40px">还没有对话。<br>我说的话要等下同步；你也可以先记在这。</div>';
+  window.scrollTo(0, document.body.scrollHeight);
+}
+function send(){
+  const el = document.getElementById('say');
+  const v = el.value.trim(); if(!v) return;
+  pushChat('her', v); el.value = '';
+  render();
+  /* 离线时不做假回复；连上电脑后由我回应 */
+  setTimeout(() => {
+    const c = chatOf();
+    if(c.length && c[c.length-1].from === 'her'){
+      pushChat('me', '（收到，等我上工回你。）');
+      render();
+    }
+  }, 600);
+}
+render();
+</script>
+</body>
+</html>
