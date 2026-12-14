@@ -142,3 +142,17 @@ button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1
 .tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-size:14px;color:var(--dim);min-height:44px}
 .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 
+.big{border:1px solid var(--line);border-radius:16px;background:#fff;padding:18px 18px 16px;margin-bottom:12px}
+.biglabel{font-size:13px;color:var(--dim)}
+.bignum{font-size:40px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;color:#2b2b30}
+.bigsub{font-size:13px;color:var(--dim)}
+.grid2{display:flex;gap:12px}
+.cell{flex:1;border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px}
+.clabel{font-size:13px;color:var(--dim)}
+.cnum{font-size:24px;font-weight:600;color:#2b2b30;margin-top:4px}
+.csub{font-size:12px;color:var(--dim)}
+.hero{text-align:center;padding:14px 0 4px}
+.heronum{font-size:44px;font-weight:600;color:#2b2b30;font-variant-numeric:tabular-nums}
+.herosub{font-size:13px;color:var(--dim)}
+.chart{margin:12px 0 4px}
+
