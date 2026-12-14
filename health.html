@@ -105,6 +105,12 @@
 <!-- ===== 详情 ===== -->
 <div id="detail" style="display:none">
   <div class="hwrap">
+    <div class="hmetric">
+      <button class="hm on" data-m="steps" onclick="switchM('steps')">步数</button>
+      <button class="hm" data-m="sleep" onclick="switchM('sleep')">睡眠</button>
+      <button class="hm" data-m="rhr" onclick="switchM('rhr')">心率</button>
+      <button class="hm" data-m="score" onclick="switchM('score')">评分</button>
+    </div>
     <div class="hbig" id="d_main">—</div>
     <div class="hsub" id="d_sub"></div>
 
@@ -136,7 +142,7 @@ let metric = 'steps';
 let period = 'day';
 let current = 'home';
 
-const TITLE = { steps:'步数', sleep:'睡眠', rhr:'静息心率', acts:'运动记录', cycle:'生理周期' };
+const TITLE = { steps:'步数', sleep:'睡眠', rhr:'静息心率', acts:'运动记录', cycle:'生理周期', score:'睡眠评分' };
 const GOAL = 10000;
 
 function todayRow(){ return healthOf(todayKey()) || {}; }
@@ -181,10 +187,11 @@ function renderHome(){
   document.getElementById('c_actfoot').textContent = acts.length
     ? (acts[0].name + '　' + Math.round((acts[0].movingSecs||0)/60) + ' 分钟') : '今天没有记录';
 
-  const cyc = t.menstrual;
-  document.getElementById('c_cycle').textContent = cyc ? ({PERIOD:'经期',FOLLICULAR:'卵泡期',OVULATION:'排卵期',LUTEAL:'黄体期'}[cyc] || cyc) : '—';
-  document.getElementById('cyclebar').innerHTML = cycleDots(t);
-  document.getElementById('c_cyclefoot').textContent = t.d ? t.d.slice(5) : '—';
+  const cm = menstrualOf(todayKey());
+  const cyc = cm ? cm.phase : null;
+  document.getElementById('c_cycle').textContent = cyc ? ({PERIOD:'经期',FOLLICULAR:'卵泡期',OVULATION:'排卵期',LUTEAL:'黄体期'}[cyc] || cyc) : '未记录';
+  document.getElementById('cyclebar').innerHTML = cycleDots({ menstrual: cyc });
+  document.getElementById('c_cyclefoot').textContent = cm ? (cm.ago === 0 ? ('今天 · ' + cm.day.slice(5)) : ('上次记录 ' + cm.day.slice(5))) : '手环没同步到周期';
 
   document.getElementById('c_score').textContent = t.sleepScore || '—';
   document.getElementById('gfill').style.width = (t.sleepScore ? t.sleepScore : 0) + '%';
@@ -227,6 +234,12 @@ function open_(m){
   document.getElementById('detail').style.display = 'block';
   document.getElementById('ttl').textContent = TITLE[m] || '详情';
   document.querySelectorAll('.htab').forEach(b => b.classList.toggle('on', b.dataset.p === 'day'));
+  document.querySelectorAll('.hm').forEach(b => b.classList.toggle('on', b.dataset.m === metric));
+  renderDetail();
+}
+function switchM(m){
+  metric = m;
+  document.querySelectorAll('.hm').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   renderDetail();
 }
 function pick(p){
@@ -235,16 +248,22 @@ function pick(p){
   renderDetail();
 }
 
+function valOf(k, m){
+  const r = healthOf(k) || {};
+  if(m === 'score') return r.sleepScore || 0;
+  return r[m] || 0;
+}
+
 function series(metric, period){
   const now = new Date();
-  if(period === 'day') return [{ label:'今天', v:(todayRow())[metric] || 0 }];
+  if(period === 'day') return [{ label:'今天', v:valOf(todayKey(), metric) }];
   if(period === 'week' || period === 'month'){
     const n = period === 'week' ? 7 : 30;
     const out = [];
     for(let i = n-1; i >= 0; i--){
       const d = new Date(now.getTime() - i*86400000);
       const k = keyOf(d);
-      out.push({ label:(d.getMonth()+1)+'/'+d.getDate(), v:(healthOf(k) || {})[metric] || 0 });
+      out.push({ label:(d.getMonth()+1)+'/'+d.getDate(), v:valOf(k, metric) });
     }
     return out;
   }
@@ -253,7 +272,7 @@ function series(metric, period){
   const out = [];
   for(let m = 0; m < 12; m++){
     const rows = all.filter(x => { const dd = new Date(x.d+'T00:00:00'); return dd.getFullYear()===y && dd.getMonth()===m; });
-    const vals = rows.map(x => x[metric] || 0).filter(v => v > 0);
+    const vals = rows.map(x => (metric === 'score' ? (x.sleepScore || 0) : (x[metric] || 0))).filter(v => v > 0);
     out.push({ label:(m+1)+'月', v: vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : 0 });
   }
   return out;
@@ -266,7 +285,11 @@ function renderDetail(){
   const max = vals.length ? Math.max(...vals) : 0;
 
   let main = '—', sub = '';
-  if(period === 'day'){
+  if(metric === 'score'){
+    const t = todayRow();
+    if(period === 'day'){ main = (t.sleepScore || '—') + ' 分'; sub = '昨夜评分'; }
+    else { main = (avg || '—') + ' 分'; sub = '日均 · 最高 ' + (max || '—'); }
+  } else if(period === 'day'){
     const t = todayRow();
     if(metric === 'sleep'){ main = fmtSleep(t.sleepMin); sub = t.sleepScore ? ('评分 ' + t.sleepScore) : ''; }
     else if(metric === 'steps'){ main = (t.steps || 0).toLocaleString() + ' 步'; sub = '目标 ' + GOAL.toLocaleString(); }
