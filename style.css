@@ -138,3 +138,7 @@ button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1
 .dlg-yes{background:var(--ink);color:#fff;border:1px solid var(--ink)}
 .date{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 18px);text-align:center;font-size:12px;letter-spacing:4px;color:rgba(255,244,220,.55);pointer-events:none;z-index:6}
 
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-size:14px;color:var(--dim);min-height:44px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
