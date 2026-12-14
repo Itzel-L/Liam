@@ -205,8 +205,13 @@ function go(p){ location.href = p; }
 
 /* ---------- 健康数据（本地缓存；明天由 icu 同步写入） ---------- */
 const HEALTH_KEY = 'lt-health';
-/* 电脑端同步地址，留空则只用本地缓存。例：http://100.114.35.96:8090 */
+/* 电脑端同步地址：Tailscale、家里 WiFi、手机热点，依次试 */
 const HEALTH_SYNC = '';
+const HEALTH_HOSTS = [
+  'http://100.114.35.96:8090',
+  'http://192.168.50.163:8090',
+  'http://172.20.10.3:8090'
+];
 
 function getHealth(){
   try{ return JSON.parse(localStorage.getItem(HEALTH_KEY)) || []; }
@@ -226,13 +231,14 @@ function healthOf(k){
   return getHealth().find(x => x.d === k) || null;
 }
 async function pullHealth(){
-  if(!HEALTH_SYNC) return false;
-  try{
-    const r = await fetch(HEALTH_SYNC + '/health');
-    if(!r.ok) return false;
-    const list = await r.json();
-    if(Array.isArray(list)){ mergeHealth(list); return true; }
-  }catch(e){}
+  for(const host of HEALTH_HOSTS){
+    try{
+      const r = await fetch(host + '/health', { cache: 'no-store' });
+      if(!r.ok) continue;
+      const list = await r.json();
+      if(Array.isArray(list) && list.length){ mergeHealth(list); return true; }
+    }catch(e){}
+  }
   return false;
 }
 
